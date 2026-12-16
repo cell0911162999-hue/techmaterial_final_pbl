@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>懸浮球實驗室</title>
+<meta name="claude:search" content="火箭懸浮球模擬器與實驗紀錄單：先選一個變因（風量、球的重量、球的大小、吹孔形狀、機身傾斜、球的位置），預測並寫理由後才能調整，模擬器自動記錄改變量與結果，可下載 PDF。畫面有氣流箭頭、球的四種狀態（穩定、晃動、警示、掉落）與原理說明，另有思考任務判斷球兩側的流速與氣壓。適合國小自然與科技課的白努利定律、康達效應探究。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef4ff,#0b1630);--card:light-dark(#ffffff,#13224a);--ink:light-dark(#0f1e45,#e8efff);--mute:light-dark(#4a5a80,#a9b8dc);--blue:#2563eb;--deep:light-dark(#1e3a8a,#93b4ff);--line:light-dark(#c9d8f5,#2a3d70);--acc:#f97316;--sky:light-dark(#dbe8ff,#0e1d40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit}
+button:disabled{opacity:.4;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--blue);color:#fff;padding:18px 20px 16px}
+header div{max-width:1240px;margin:auto}
+h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:900}
+header p{margin:6px 0 0;opacity:.92;max-width:66ch}
+main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+canvas{display:block;width:100%;height:min(66vh,620px);touch-action:none;cursor:grab}
+body.q .stage{position:sticky;top:0;z-index:5}
+@media(max-width:860px){body.q canvas{height:46vh}}
+.status{display:flex;flex-wrap:wrap;gap:8px 12px;padding:10px 14px;border-top:1px solid var(--line);align-items:center}
+.lg{color:var(--mute);font-size:14px}
+.st{font-weight:700;padding:6px 14px;border-radius:99px;background:var(--sky);color:var(--mute);opacity:.55}
+.st.on{opacity:1;color:#fff}.st.on[data-k=穩定]{background:#16a34a}.st.on[data-k=晃動]{background:var(--blue)}.st.on[data-k=警示]{background:#f97316}.st.on[data-k=掉落]{background:#dc2626}
+.hint{position:absolute;left:12px;top:10px;right:110px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--card) 85%,transparent);padding:3px 8px;border-radius:8px;width:fit-content}
+</style>
+<header><div>
+<h1>懸浮球實驗室</h1>
+<p>先在下方「實驗紀錄」選一個變因、猜猜看結果，再動手調整。模擬器會自動記下你改了多少、球發生了什麼事。</p>
+</div></header>
+<main>
+<section>
+<div class="stage">
+<span class="hint" id="hint">拖動球可以移動位置，拖動機身可以傾斜，點機身下方的「電源」開關風扇</span>
+<canvas id="cv" aria-label="火箭懸浮球模擬畫面"></canvas>
+<div class="status">
+<span class="lg">球的狀態</span>
+<span class="st" data-k="穩定">● 穩定</span><span class="st" data-k="晃動">〰 晃動</span><span class="st" data-k="警示">！ 警示</span><span class="st" data-k="掉落">▼ 掉落</span>
+<span id="state" hidden></span><b id="oh" hidden></b>
+</div>
+</div>
+<div class="box rec" style="margin-top:16px">
+<h2>實驗紀錄 <span>做完會自動記錄</span></h2>
+<div class="flow">
+<div class="fstep" id="s1"><div class="ft"><span class="num">1</span>選一個變因</div><div class="pick" id="vars"></div><p class="small" id="s1note">選好以後，其他設定會鎖起來。</p></div>
+<div class="fstep" id="s2"><div class="ft"><span class="num">2</span>我猜球會……</div><div class="pick" id="pick"><button>浮得更高</button><button>浮得更低</button><button>掉下來</button><button>回到中間</button><button>跟原本一樣</button></div><input id="pwhy" placeholder="我這樣猜，是因為……"></div>
+<div class="fstep" id="s3"><div class="ft"><span class="num">3</span>動手改變，看結果</div><div class="fv" id="fres">—<small>猜完以後，去調整你選的變因</small></div></div>
+<div class="fstep" id="s4"><div class="ft"><span class="num">4</span>猜對了嗎？為什麼？</div><div class="judge" id="fjudge">—</div><input id="ewhy" placeholder="因為……"></div>
+</div>
+<div class="btns"><button class="main" id="done">完成，換下一個變因</button><button id="pdf">下載 PDF</button><input id="wgrp" placeholder="組別，例：第 3 組"><button id="clearAll" class="warn">清除所有紀錄</button><span id="msg" role="status"></span></div>
+<div id="list"></div>
+<div id="shots"><p class="small" id="shotsMsg"></p><div id="shotsImgs"></div></div>
+</div>
+</section>
+<style>
+aside{display:grid;gap:12px;align-content:start}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.box h2{margin:0 0 8px;font-size:17px;color:var(--deep)}
+.row{margin:10px 0 4px;transition:opacity .2s}
+.row label{display:flex;justify-content:space-between;gap:8px;font-weight:500}
+.row output{color:var(--blue);font-weight:700}
+.row.locked{opacity:.38}
+.row.locked label::after{content:"鎖定";font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-inline-start:auto}
+.row.mine{outline:2px solid var(--acc);outline-offset:4px;border-radius:8px}
+input[type=range]{width:100%;height:32px;accent-color:var(--blue)}
+.seg,.btns{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.btns button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--sky);color:var(--ink);cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btns .main{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btns .warn{background:var(--card);border-color:#dc2626;color:#dc2626}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chk{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.chk label{display:flex;gap:6px;align-items:center;min-height:32px}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.small{font-size:13px;color:var(--mute);margin:8px 0 0}
+#lockmsg{margin:0 0 6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--acc) 14%,var(--card));font-size:14px;font-weight:700;color:var(--ink)}
+#lockmsg:empty{display:none}
+details{border-top:1px solid var(--line);padding:8px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:700;color:var(--deep);min-height:32px;display:flex;align-items:center}
+details ul{margin:6px 0 4px;padding-inline-start:20px;font-size:14px}
+details li{margin:4px 0}
+details li b{color:var(--deep)}
+</style>
+<aside id="side">
+<div id="ctrl">
+<div class="box">
+<h2>可控制的變因</h2>
+<p id="lockmsg"></p>
+<div class="row" data-v="w"><label for="w">吹出的風量 <output id="wo"></output></label><input id="w" type="range" min="0" max="100" step="1" value="70"></div>
+<div class="row" data-v="m"><label for="m">球的重量 <output id="mo"></output></label><input id="m" type="range" min="0.5" max="8" step="0.1" value="2.7"></div>
+<div class="row" data-v="d"><label for="d">球的大小（直徑） <output id="do"></output></label><input id="d" type="range" min="20" max="50" step="1" value="40"></div>
+<div class="row" data-v="shape"><label>吹孔的形狀</label>
+<div class="seg" id="shape"><button data-s="round" aria-pressed="true">● 圓形</button><button data-s="square" aria-pressed="false">■ 方形</button></div></div>
+<div class="row" data-v="tl"><label for="tl">機身傾斜 <output id="tlo"></output></label><input id="tl" type="range" min="-60" max="60" step="1" value="0"></div>
+<div class="row" data-v="pos"><label>球擺放的位置</label>
+<div class="btns"><button id="pushL">← 輕推到左邊</button><button id="pushR">輕推到右邊 →</button><button id="center">放回中央</button></div>
+<p class="small">推一下以後看橘色軌跡：球會自己回到中間，還是掉出去？也可以直接拖動球。</p></div>
+<div class="row" data-v="pre"><label>換一種球（材質不同）</label>
+<div class="seg" id="pre"><button data-m="2.7" data-d="40">乒乓球</button><button data-m="0.6" data-d="30">保麗龍球</button><button data-m="6" data-d="38">黏土球</button></div></div>
+<div class="chk">
+<label><input type="checkbox" id="sa" checked>氣流箭頭</label>
+<label><input type="checkbox" id="sp" checked>流動的空氣</label>
+</div>
+</div>
+<div class="box">
+<h2>操作</h2>
+<div class="btns">
+<button class="warn" id="resetAll">全部重置</button>
+<button id="pause">暫停</button>
+<button class="main" id="goTask">思考任務</button>
+</div>
+<p class="small">「全部重置」會把所有設定和球放回一開始的樣子，已完成的實驗紀錄會保留。</p>
+</div>
+<div class="box">
+<h2>看不懂的地方</h2>
+<details><summary>球的四種狀態怎麼判斷？</summary><ul>
+<li><b>穩定</b>：球停在氣流中央附近，幾乎不動。</li>
+<li><b>晃動</b>：球還在氣流裡，但一直上下或左右動，還沒停下來。</li>
+<li><b>警示（紅色！）</b>：球快要掉出去了。例如球偏到氣流邊緣、一直往下沉、被風頂到最高處，或機身斜太多，風把球拉回中間的力量快要不夠了。</li>
+<li><b>掉落</b>：球離開氣流，掉到桌上或落回吹孔上；關掉電源時球也會掉落。</li>
+</ul></details>
+<details><summary>為什麼改變這些變因，球會不一樣？</summary><ul>
+<li><b>球的重量</b>：球越重，往下的重力越大，需要更強的風才托得住，所以浮得比較低，太重就掉下來。</li>
+<li><b>球的大小</b>：重量一樣時，球越大，被風吹到的面積越大，往上推的力越大，所以浮得比較高。</li>
+<li><b>球的材質</b>：大小差不多時，材質不同，重量就不同（保麗龍很輕、乒乓球中等、黏土很重）。所以材質真正改變的是「重量」。</li>
+<li><b>風量</b>：風量越大，吹出的風越快，往上推的力越大，球浮得越高；風太強會把很輕的球頂到最高處。</li>
+<li><b>吹孔形狀</b>：圓形吹孔吹出的風又集中又整齊；方形吹孔的四個角會讓風變亂、很快散開，風速變慢，所以球浮得比較低，也比較會晃。</li>
+<li><b>機身傾斜</b>：風斜著吹時，重力有一部分會把球往旁邊拉；斜太多，氣流把球拉回中間的力量不夠，球就掉出去。</li>
+</ul><p class="small">這是簡化的教學模型，用來比較「改變以後的趨勢」，數字不是精確的實驗數據。</p></details>
+</div>
+</div>
+<style>
+#task{display:none}
+body.q #task{display:block}body.q #ctrl{display:none}
+.fill p{margin:10px 0;line-height:1.9}
+.fill select{font-size:16px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:40px;max-width:100%}
+.fill select.ok{border-color:#16a34a;background:color-mix(in srgb,#16a34a 15%,var(--card))}
+.fill select.no{border-color:#dc2626;background:color-mix(in srgb,#dc2626 12%,var(--card))}
+</style>
+<div id="task" class="box">
+<h2>思考任務：球為什麼會回到中間？</h2>
+<p class="small" style="margin:0 0 6px">模擬器已經把球往右推一點並暫停。看著左邊畫面的氣流箭頭，一邊看一邊選。</p>
+<div class="fill">
+<p>1. 球的<b>左側</b>（靠近氣流中央）：<br><select data-f="L"><option value="">選一個</option><option>流速快、氣壓小</option><option>流速慢、氣壓大</option></select></p>
+<p>2. 球的<b>右側</b>（外側的空氣）：<br><select data-f="R"><option value="">選一個</option><option>流速快、氣壓小</option><option>流速慢、氣壓大</option></select></p>
+<p>3. 所以球會被推向：<br><select data-f="push"><option value="">選一個</option><option>左邊（回到中央）</option><option>右邊（離開氣流）</option></select></p>
+<p>4. 康達效應：流動的空氣會 <select data-f="f1"><option value="">選</option><option>貼著</option><option>離開</option></select> 球的表面流動。</p>
+<p>5. 白努利定律：流速變快的地方，氣壓會變 <select data-f="f3"><option value="">選</option><option>大</option><option>小</option></select>。</p>
+</div>
+<div class="btns"><button class="main" id="chk3">檢查答案</button><button id="play">放開球，看它怎麼動</button><button id="endq">回到實驗</button></div>
+<p id="res3" style="font-weight:700;margin:8px 0 0"></p>
+</div>
+</aside>
+<style>
+.rec h2 span{font-size:14px;color:var(--blue);font-weight:700;margin-inline-start:6px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:980px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.flow{grid-template-columns:minmax(0,1fr)}}
+.fstep{border:2px solid var(--line);border-radius:14px;padding:12px;background:color-mix(in srgb,var(--sky) 45%,var(--card))}
+.fstep.now{border-color:var(--acc)}.fstep.ok{border-color:#16a34a}
+.ft{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--deep);margin-bottom:8px}
+.num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:900}
+.fstep.ok .num{background:#16a34a}.fstep.now .num{background:var(--acc)}
+.fv{font-size:17px;font-weight:700}
+.fv small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pick button.doneV{text-decoration:line-through}
+.fstep input{width:100%;font-size:16px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-top:8px}
+.fstep input:disabled{opacity:.6}
+.judge{font-size:18px;font-weight:900}
+.rec .btns{margin-top:12px;align-items:center}
+#wgrp{font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+#msg{color:var(--blue);font-size:14px}
+#list{margin-top:10px;display:grid;gap:6px}
+#list div{padding:8px 12px;border-radius:10px;background:var(--sky);font-size:15px}
+#shots{display:none;margin-top:12px}
+#shots.on{display:block}
+#shots img{width:100%;max-width:620px;border:1px solid var(--line);border-radius:8px;display:block;margin:8px 0}
+</style>
+
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const rho=1.2,g=9.8,Cd=0.47;
+const BODY=0.17,BW=0.05,TOP=0.46,WW=0.38,FLOOR=0.065;
+let P={m:2.7,d:40,w:70,shape:'round',tilt:0,on:true};
+let ball={x:0,y:0.12,vx:0,vy:0},drag=null,paused=false,t=0;
+let parts=[],F={g:0,dx:0,dy:0,sx:0,sy:0};
+const jet=()=>P.shape==='round'?{s0:0.016,L:0.3,n:0.03}:{s0:0.019,L:0.2,n:0.12};
+const v0=()=>P.on?P.w/100*20:0;
+let th=0,D={x:0,y:1},N={x:1,y:0},NZ={x:0,y:0};
+function geo(){th=P.tilt*Math.PI/180;D={x:Math.sin(th),y:Math.cos(th)};N={x:Math.cos(th),y:-Math.sin(th)};NZ={x:BODY*D.x,y:-BODY+BODY*D.y}}
+geo();
+const loc=(x,y)=>{const rx=x-NZ.x,ry=y-NZ.y;return {a:rx*D.x+ry*D.y,p:rx*N.x+ry*N.y}};
+const wld=(p,a)=>({x:NZ.x+a*D.x+p*N.x,y:NZ.y+a*D.y+p*N.y});
+function U0(p,a,noise){
+  if(a<0)return 0;const j=jet(),s=j.s0+0.08*a;
+  let u=v0()/(1+a/j.L)*Math.exp(-(p*p)/(2*s*s));
+  if(noise)u*=1+j.n*Math.sin(t*23+a*90)*Math.sin(t*7.3+p*140);
+  return u;
+}
+function U(x,y,noise=true){const l=loc(x,y);return U0(l.p,l.a,noise)}
+function collide(r){
+  const l=loc(ball.x,ball.y);
+  if(l.a<r&&l.a>-BODY-r&&Math.abs(l.p)<BW+r){
+    const top=r-l.a,side=BW+r-Math.abs(l.p);
+    if(top<side&&Math.abs(l.p)<BW+r*0.3){const w=wld(l.p,r);ball.x=w.x;ball.y=w.y;
+      const vn=ball.vx*D.x+ball.vy*D.y;if(vn<0){ball.vx-=vn*D.x*1.2;ball.vy-=vn*D.y*1.2}ball.vx*=0.995;ball.vy*=0.995}
+    else{const sg=Math.sign(l.p)||1,w=wld(sg*(BW+r),l.a);ball.x=w.x;ball.y=w.y;
+      const vn=(ball.vx*N.x+ball.vy*N.y)*sg;if(vn<0){ball.vx-=vn*N.x*sg*1.2;ball.vy-=vn*N.y*sg*1.2}}
+  }
+  if(ball.y<-BODY+r){ball.y=-BODY+r;ball.vy=Math.max(0,-ball.vy*0.25);ball.vx*=0.9}
+  if(ball.y>TOP-r){ball.y=TOP-r;ball.vy=-Math.abs(ball.vy)*0.3}
+  const lim=WW/2-r;if(Math.abs(ball.x)>lim){ball.x=Math.sign(ball.x)*lim;ball.vx*=-0.3}
+}
+function step(dt){
+  t+=dt;const r=P.d/2000,m=P.m/1000,A=Math.PI*r*r;
+  const l=loc(ball.x,ball.y);
+  const uc=(U0(l.p-r*0.6,l.a,1)+U0(l.p,l.a,1)+U0(l.p+r*0.6,l.a,1))/3;
+  const rx=uc*D.x-ball.vx,ry=uc*D.y-ball.vy,rm=Math.hypot(rx,ry),k=0.5*rho*Cd*A*rm;
+  const uP=U0(l.p+r*0.9,l.a,1),uM=U0(l.p-r*0.9,l.a,1),fs=0.18*0.5*rho*A*(uP*uP-uM*uM);
+  F={g:m*g,dx:k*rx,dy:k*ry,sx:fs*N.x,sy:fs*N.y};
+  if(drag)return;
+  ball.vx+=(F.dx+F.sx-0.002*ball.vx)/m*dt;ball.vy+=(F.dy+F.sy-m*g-0.002*ball.vy)/m*dt;
+  ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;collide(r);
+}
+let SW={x:0,y:0,w:0,h:0};let S=1,ox=0,oy=0,cw=0,ch=0;
+function resize(){const d=devicePixelRatio||1;cw=cv.clientWidth;ch=cv.clientHeight;cv.width=cw*d;cv.height=ch*d;ctx.setTransform(d,0,0,d,0,0);
+  S=Math.min(cw/WW,ch/(TOP+BODY+FLOOR+0.01));ox=cw/2;oy=ch-FLOOR*S-BODY*S;}
+new ResizeObserver(resize).observe(cv);resize();
+const X=x=>ox+x*S,Y=y=>oy-y*S;
+const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
+const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+function arrow(x1,y1,x2,y2,col,w=2){const a=Math.atan2(y2-y1,x2-x1),h=Math.min(9,Math.hypot(x2-x1,y2-y1)*0.5+3);
+  ctx.strokeStyle=ctx.fillStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45));ctx.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45));ctx.closePath();ctx.fill();}
+function spawn(fill){const j=jet(),y=fill?Math.random()*TOP*0.8:Math.random()*0.03;return {x:(Math.random()-0.5)*2*(j.s0+0.08*y),y,a:0}}
+const SLOW=0.3;
+function flow(p,a){
+  const j=jet(),u=U0(p,a,false),r=P.d/2000,R=r*1.06,bl=loc(ball.x,ball.y);
+  let va=Math.max(u,0.25),vp=u*p/(a+j.L*0.9)*0.35;
+  const dx=p-bl.p,dy=a-bl.a,d2=dx*dx+dy*dy,R2=R*R;
+  if(d2<R2)return {vp:0,va:0,inside:true,u};
+  if(d2<R2*16){const k=R2/(d2*d2),U=va;
+    vp=vp-U*k*2*dx*dy;va=U*(1-k*(dy*dy-dx*dx));
+    // stagnation below the ball: tip the flow to one side so it slides around
+    if(dy<0&&Math.abs(dx)<R*0.15&&d2<R2*2.2)vp+=(dx>=0?1:-1)*U*0.6;}
+  return {vp,va,inside:false,u};
+}
+function moveParts(dt){
+  const n=Math.round(40+P.w*1.4);while(parts.length<n)parts.push(spawn(true));if(parts.length>n)parts.length=n;
+  const r=P.d/2000,R=r*1.08,bl=loc(ball.x,ball.y);
+  for(const p of parts){
+    let f=flow(p.x,p.y);
+    if(f.inside){const dx=p.x-bl.p,dy=p.y-bl.a,dd=Math.hypot(dx,dy)||1e-6;p.x=bl.p+dx/dd*R;p.y=bl.a+dy/dd*R;f=flow(p.x,p.y)}
+    const sp=Math.hypot(f.vp,f.va)||1;p.vp=f.vp/sp;p.va=f.va/sp;
+    const step=Math.min(sp*SLOW*dt,0.006),k=step/sp;
+    let nx=p.x+f.vp*k,ny=p.y+f.va*k;
+    const dx=nx-bl.p,dy=ny-bl.a,dd=Math.hypot(dx,dy);
+    if(dd<R){nx=bl.p+dx/dd*R;ny=bl.a+dy/dd*R}
+    p.x=nx;p.y=ny;p.a=Math.min(1,f.u/(v0()+0.01)+0.15);
+    if(p.y>TOP+0.1||Math.abs(p.x)>WW/2||f.u<0.15&&p.y>0.05||v0()===0)Object.assign(p,spawn());}
+}
+function draw(){
+  ctx.clearRect(0,0,cw,ch);
+  ctx.fillStyle=css('--sky');ctx.fillRect(0,0,cw,ch);
+  ctx.fillStyle=css('--line');ctx.fillRect(0,Y(-BODY),cw,ch);
+  const blue='#2563eb',j=jet();
+  // grid arrows
+  const garrow=(x,y,f,len)=>{const ang=Math.atan2(f.vp*N.y+f.va*D.y,f.vp*N.x+f.va*D.x);
+    arrow(X(x)-Math.cos(ang)*len/2,Y(y)+Math.sin(ang)*len/2,X(x)+Math.cos(ang)*len/2,Y(y)-Math.sin(ang)*len/2,blue,1.6)};
+  if($('sa').checked&&v0()>0){const sp=0.028,r=P.d/2000;
+    for(let y=-BODY+0.02;y<TOP;y+=sp)for(let x=-0.17;x<=0.171;x+=sp){const q=loc(x,y),f=flow(q.p,q.a);if(f.u<0.4||f.inside)continue;
+      if(Math.hypot(x-ball.x,y-ball.y)<r*1.9)continue;
+      const len=Math.min(f.u/20,1)*sp*S*1.05;ctx.globalAlpha=0.25+0.6*Math.min(1,f.u/10);garrow(x,y,f,len);}
+    const bl=loc(ball.x,ball.y);
+    if(U0(bl.p,bl.a,false)>0.4)for(let i=0;i<14;i++){const t=i/14*Math.PI*2,pp=bl.p+Math.cos(t)*r*1.45,aa=bl.a+Math.sin(t)*r*1.45,f=flow(pp,aa);if(f.u<0.4)continue;
+      const w=wld(pp,aa);ctx.globalAlpha=0.9;garrow(w.x,w.y,f,Math.max(9,r*S*0.55));}
+    ctx.globalAlpha=1;}
+  if($('sp').checked){ctx.fillStyle=css('--deep');for(const p of parts){const w=wld(p.x,p.y);if(w.y<-BODY||p.vp===undefined)continue;ctx.globalAlpha=p.a*0.75;const dx=p.vp*N.x+p.va*D.x,dy=p.vp*N.y+p.va*D.y,cx=X(w.x),cy=Y(w.y);ctx.beginPath();ctx.moveTo(cx+dx*5,cy-dy*5);ctx.lineTo(cx-dx*3-dy*2.5,cy+dy*3-dx*2.5);ctx.lineTo(cx-dx*3+dy*2.5,cy+dy*3+dx*2.5);ctx.closePath();ctx.fill()}ctx.globalAlpha=1;}
+  // rocket body
+  ctx.save();ctx.translate(X(0),Y(-BODY));ctx.rotate(th);ctx.translate(-X(0),-Y(-BODY));
+  const bx=X(-BW),bw=BW*2*S,by=Y(0),bh=BODY*S;
+  ctx.fillStyle='#1e3a8a';ctx.beginPath();ctx.moveTo(X(-BW-0.03),Y(-BODY));ctx.lineTo(bx,Y(-BODY+0.06));ctx.lineTo(bx,Y(-BODY));ctx.fill();
+  ctx.beginPath();ctx.moveTo(X(BW+0.03),Y(-BODY));ctx.lineTo(X(BW),Y(-BODY+0.06));ctx.lineTo(X(BW),Y(-BODY));ctx.fill();
+  ctx.fillStyle=blue;ctx.beginPath();ctx.roundRect(bx,by,bw,bh,[12,12,4,4]);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X(0),Y(-BODY*0.45),BW*0.45*S,0,7);ctx.fill();
+  ctx.fillStyle='#93c5fd';ctx.beginPath();ctx.arc(X(0),Y(-BODY*0.45),BW*0.32*S,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font=`700 ${Math.max(11,S*0.014)}px "Noto Sans TC",sans-serif`;ctx.textAlign='center';ctx.fillText('火箭懸浮球',X(0),Y(-BODY*0.85));
+  // nozzle
+  const nw=j.s0*2*S,nh=0.012*S;ctx.fillStyle='#0f1e45';
+  if(P.shape==='round'){ctx.beginPath();ctx.roundRect(X(0)-nw/2,Y(0)-nh,nw,nh,[nw/2,nw/2,0,0]);ctx.fill()}else{ctx.fillRect(X(0)-nw/2,Y(0)-nh,nw,nh)}
+  ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(X(0),Y(-BODY*0.18),BW*0.32*S,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+  for(const sg of[-1,1]){const ang=Math.PI*1.5+sg*0.35*Math.PI,cx=X(0)+Math.cos(ang)*BW*0.32*S,cy=Y(-BODY*0.18)+Math.sin(ang)*BW*0.32*S;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,cy,3.5,0,7);ctx.fill()}
+  ctx.restore();ctx.fillStyle=css('--line');ctx.fillRect(0,Y(-BODY),cw,ch);
+  // tilt angle indicator
+  {const px=X(0),py=Y(-BODY),Lr=BODY*1.32*S,ar=BODY*1.18*S,ink=css('--deep');
+   ctx.save();ctx.setLineDash([6,5]);ctx.lineWidth=1.5;ctx.strokeStyle=ink;ctx.globalAlpha=0.7;
+   ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,py-Lr);ctx.stroke();
+   if(P.tilt!==0){ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.sin(th)*Lr,py-Math.cos(th)*Lr);ctx.stroke();}
+   ctx.setLineDash([]);ctx.globalAlpha=1;
+   if(P.tilt!==0){ctx.strokeStyle='#f97316';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,ar,-Math.PI/2,-Math.PI/2+th,th<0);ctx.stroke();}
+   const mid=-Math.PI/2+th/2,lx=px+Math.cos(mid)*(ar+22)+(P.tilt===0?26:0),ly=py+Math.sin(mid)*(ar+22);
+   ctx.font=`700 ${Math.max(15,S*0.02)}px "Noto Sans TC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+   const txt=P.tilt===0?'0°':Math.abs(P.tilt)+'°';if(!(qMode&&P.tilt===0)){const tw=ctx.measureText(txt).width+12;
+   ctx.fillStyle=P.tilt===0?css('--card'):'#f97316';ctx.beginPath();ctx.roundRect(lx-tw/2,ly-13,tw,26,8);ctx.fill();
+   ctx.fillStyle=P.tilt===0?ink:'#fff';ctx.fillText(txt,lx,ly+1);}ctx.textBaseline='alphabetic';ctx.restore();}
+  // power switch: on the base, directly under the rocket (the ball can never land here)
+  {const w=Math.max(84,0.09*S),h=Math.max(32,0.034*S),sx=X(0),sy=Y(-BODY)+(FLOOR*S)/2;SW={x:sx-w/2,y:sy-h/2,w,h};
+   ctx.fillStyle='#1e3a8a';ctx.beginPath();ctx.roundRect(SW.x,SW.y,w,h,10);ctx.fill();
+   const kw=w*0.46,kx=P.on?SW.x+w-kw-4:SW.x+4;ctx.fillStyle=P.on?'#22c55e':'#94a3b8';ctx.beginPath();ctx.roundRect(kx,SW.y+4,kw,h-8,7);ctx.fill();
+   ctx.font=`700 ${Math.max(13,h*0.4)}px "Noto Sans TC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillStyle='#fff';ctx.fillText(P.on?'開':'關',kx+kw/2,SW.y+h/2+1);
+   ctx.fillStyle='#cbd5e1';ctx.fillText('電源',P.on?SW.x+(w-kw)/2:SW.x+w-(w-kw)/2-2,SW.y+h/2+1);ctx.textBaseline='alphabetic';}
+  if(qMode){const r=P.d/2000,bx=X(ball.x),by=Y(ball.y),rp=r*S,col=k=>WS.f[k]?(qChecked?(WS.f[k]===ANS[k]?'#16a34a':'#dc2626'):'#1e3a8a'):'#94a3b8';
+    const tag=(txt,x,y,c)=>{ctx.font=`700 13px "Noto Sans TC",sans-serif`;const w=ctx.measureText(txt).width+14;ctx.fillStyle='#fff';ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-w/2,y-13,w,26,8);ctx.fill();ctx.stroke();ctx.fillStyle=c;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y+1);ctx.textBaseline='alphabetic'};
+    tag('左側：'+(WS.f.L||'？'),bx-rp-78,by,col('L'));tag('右側：'+(WS.f.R||'？'),bx+rp+78,by,col('R'));
+    if(WS.f.push){const d=WS.f.push.startsWith('左')?-1:1;arrow(bx,by+rp+22,bx+d*48,by+rp+22,col('push'),4);}}
+  // top-view inset
+  const ix=cw-56,iy=40;ctx.fillStyle=css('--card');ctx.strokeStyle=css('--line');ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(ix-40,iy-28,80,74,10);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#0f1e45';if(P.shape==='round'){ctx.beginPath();ctx.arc(ix,iy+4,15,0,7);ctx.fill()}else ctx.fillRect(ix-14,iy-10,28,28);
+  ctx.fillStyle=css('--mute');ctx.font='12px "Noto Sans TC",sans-serif';ctx.fillText('吹孔俯視',ix,iy+38);
+  // trail of the ball (after a push or a drag)
+  if(trail.length>1){for(let i=0;i<trail.length;i++){const q=trail[i];ctx.globalAlpha=0.08+0.5*i/trail.length;ctx.fillStyle='#f97316';ctx.beginPath();ctx.arc(X(q.x),Y(q.y),3,0,7);ctx.fill()}ctx.globalAlpha=1}
+  // ball
+  const r=P.d/2000,bxp=X(ball.x),byp=Y(ball.y),rp=r*S;
+  const gr=ctx.createRadialGradient(bxp-rp*0.35,byp-rp*0.35,rp*0.1,bxp,byp,rp);
+  const heavy=(P.m-0.5)/7.5;gr.addColorStop(0,'#fff');gr.addColorStop(1,`hsl(28,${60+heavy*30}%,${78-heavy*28}%)`);
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(bxp,byp,rp,0,7);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1;ctx.stroke();
+  if(pushFx&&performance.now()<pushFx.until){const L=Math.max(46,rp*2.2),sx=bxp-pushFx.dir*(rp+L+8),ex=bxp-pushFx.dir*(rp+6);
+    arrow(sx,byp,ex,byp,'#f97316',6);ctx.fillStyle='#f97316';ctx.font='900 16px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.fillText('推',(sx+ex)/2,byp-10)}
+  if(danger){const bx=bxp+rp*0.9,by=byp-rp*1.9,R2=Math.max(13,rp*0.75),pulse=1+0.12*Math.sin(performance.now()/120);
+    ctx.save();ctx.translate(bx,by);ctx.scale(pulse,pulse);ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(0,0,R2,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font=`900 ${R2*1.4}px "Noto Sans TC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('！',0,1);ctx.restore();ctx.textBaseline='alphabetic';}
+}
+let danger=false,lastWarn=-1e9,shown='穩定',cand='穩定',candT=0,trail=[],trailUntil=0,pushFx=null;
+function margin(l,r){
+  const m=P.m/1000,A=Math.PI*r*r,need=m*g*Math.abs(Math.sin(th))+1e-9;let cap=0;
+  const sg=jet().s0+0.08*Math.max(l.a,0);
+  for(let i=0;i<=12;i++){const p=sg*2*i/12,f=0.18*0.5*rho*A*(U0(p-r*0.9,l.a,0)**2-U0(p+r*0.9,l.a,0)**2);if(f>cap)cap=f}
+  return cap/need}
+function rawState(){const r=P.d/2000,l=loc(ball.x,ball.y),sg=jet().s0+0.08*Math.max(l.a,0),off=Math.abs(l.p);
+  if(drag)return {k:shown,l};
+  if(l.a<=r+0.002&&Math.abs(l.p)<BW+r*0.3)return {k:'掉落',l};
+  if(ball.y<=-BODY+r+0.002||l.a<r||off>0.06)return {k:'掉落',l};
+  if(v0()===0)return {k:'掉落',l};
+  const edge=off>sg*0.95,sink=ball.vy<-0.25&&l.a<0.12,weak=P.tilt!==0&&margin(l,r)<1.35,top=ball.y>=TOP-r-0.002;
+  if(edge||sink||weak||top)return {k:'警示',l};
+  if(Math.abs(ball.vy)<0.05&&Math.abs(ball.vx)<0.05&&off<0.025)return {k:'穩定',l};
+  return {k:'晃動',l}}
+function status(){const r=P.d/2000,{k,l}=rawState(),now=performance.now();
+  $('oh').textContent=Math.max(0,Math.round((l.a-r)*1000)/10)+' 公分';
+  if(k!==cand){cand=k;candT=now}
+  const hold=(k==='警示'||k==='掉落')?150:600;
+  if(cand!==shown&&now-candT>hold){shown=cand;
+    if(shown==='警示'&&now-lastWarn>3000&&!qMode){lastWarn=now;warnRow()}}
+  danger=shown==='警示';
+  for(const e of document.querySelectorAll('.st'))e.classList.toggle('on',e.dataset.k===shown);
+  $('state').textContent=shown;return shown}
+let last=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(!paused){const n=8;for(let i=0;i<n;i++)step(dt/n);moveParts(dt)}
+  if(now<trailUntil&&!paused){trail.push({x:ball.x,y:ball.y});if(trail.length>90)trail.shift()}else if(now>trailUntil+1500)trail=[];
+  draw();status();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+// ---------- controls
+const DEF={m:2.7,d:40,w:70,shape:'round',tilt:0,on:true};
+const tiltTxt=v=>v===0?'0°（直立）':Math.abs(v)+'°（向'+(v>0?'右':'左')+'傾）';
+function sync(){P.m=+$('m').value;P.d=+$('d').value;P.w=+$('w').value;{const nt=+$('tl').value;if(nt!==P.tilt){const l=loc(ball.x,ball.y);P.tilt=nt;geo();if(!drag){const w=wld(l.p,l.a);ball.x=w.x;ball.y=w.y}}}
+  $('mo').textContent=P.m.toFixed(1)+' 公克';$('do').textContent=P.d+' 公釐';$('tlo').textContent=tiltTxt(P.tilt);$('wo').textContent=P.w+'%（約 '+(P.w/100*20).toFixed(1)+' 公尺/秒）';}
+['m','d','w','tl'].forEach(k=>$(k).addEventListener('input',sync));
+function setShape(s){P.shape=s;for(const x of $('shape').children)x.setAttribute('aria-pressed',x.dataset.s===s);parts.length=0}
+$('shape').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;setShape(b.dataset.s);changed('','')});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;$('m').value=b.dataset.m;$('d').value=b.dataset.d;sync();changed('','')});
+function center(){const w=wld(0,0.12);Object.assign(ball,{x:w.x,y:w.y,vx:0,vy:0});shown=cand='晃動';candT=performance.now()}
+function push(dir){ball.vx+=0.16*dir;pushFx={dir,until:performance.now()+700};trail=[];trailUntil=performance.now()+3500;
+  changed('把球輕推到'+(dir<0?'左邊':'右邊'),'球擺放的位置')}
+$('pushL').onclick=()=>push(-1);$('pushR').onclick=()=>push(1);
+$('center').onclick=()=>{center();changed('把球放回中央','球擺放的位置')};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停'};
+function resetSettings(){Object.assign(P,DEF);$('m').value=DEF.m;$('d').value=DEF.d;$('w').value=DEF.w;$('tl').value=0;setShape('round');sync();geo();center();
+  paused=false;$('pause').textContent='暫停';trail=[];pend=null;
+  if(cur&&!cur.rows.length){cur.v='';cur.p='';cur.why=''}else if(cur&&cur.rows.length){/* keep a finished result */}
+  base=snap();render();applyLock()}
+$('resetAll').onclick=()=>{if(qMode)endTask();resetSettings();$('msg').textContent='已全部重置'};
+// drag
+function wpos(e){const b=cv.getBoundingClientRect();return {x:(e.clientX-b.left-ox)/S,y:(oy-(e.clientY-b.top))/S}}
+function onSwitch(e){const b=cv.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;return mx>=SW.x-8&&mx<=SW.x+SW.w+8&&my>=SW.y-8&&my<=SW.y+SW.h+8}
+let tiltDrag=false;
+cv.addEventListener('pointerdown',e=>{const p=wpos(e),r=P.d/2000;
+  if(onSwitch(e)){P.on=!P.on;parts.length=0;changed('電源'+(P.on?'打開':'關掉'),'電源');return}
+  if(qMode)return;
+  if(Math.hypot(p.x-ball.x,p.y-ball.y)<r*1.6){if(!allowed('pos')){nudgeLock();return}drag=true;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';return}
+  const l=loc(p.x,p.y);if(l.a<0.02&&l.a>-BODY&&Math.abs(l.p)<BW+0.03){if(!allowed('tl')){nudgeLock();return}tiltDrag=true;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'}});
+cv.addEventListener('pointermove',e=>{const p=wpos(e),r=P.d/2000;
+  if(tiltDrag){let a=Math.round(Math.atan2(p.x,p.y+BODY)*180/Math.PI);a=Math.max(-60,Math.min(60,a));$('tl').value=a;sync();return}
+  if(!drag){const l=loc(p.x,p.y);cv.style.cursor=onSwitch(e)?'pointer':(Math.hypot(p.x-ball.x,p.y-ball.y)<r*1.6&&allowed('pos')||l.a<0.02&&l.a>-BODY&&Math.abs(l.p)<BW+0.03&&allowed('tl'))?'grab':'default';return}
+  ball.x=Math.max(-WW/2+r,Math.min(WW/2-r,p.x));ball.y=Math.min(TOP-r,p.y);ball.vx=ball.vy=0;collide(r)});
+const up=()=>{if(drag){const l=loc(ball.x,ball.y);trail=[];trailUntil=performance.now()+3500;changed('把球移到離氣流中心 '+(Math.abs(l.p)*100).toFixed(1)+' 公分','球擺放的位置')}
+  if(tiltDrag)changed('','');drag=null;tiltDrag=false;cv.style.cursor='grab'};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+// ---------- variable lock + experiment record
+const VARS=[['w','吹出的風量'],['m','球的重量'],['d','球的大小'],['shape','吹孔的形狀'],['tl','機身傾斜'],['pos','球擺放的位置']];
+const VNAME=Object.fromEntries(VARS);
+const NAME2K=Object.fromEntries(VARS.map(([k,n])=>[n,k]));
+const snap=()=>({m:P.m,d:P.d,w:P.w,shape:P.shape,tilt:P.tilt,on:P.on});
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hNow=()=>{const r=P.d/2000,l=loc(ball.x,ball.y);return Math.max(0,Math.round((l.a-r)*1000)/10)};
+const KEYS={w:'w',m:'m',d:'d',shape:'shape',tl:'tilt'};
+const unit={w:'%',m:' 公克',d:' 公釐',tilt:'°'};
+const fmtV=(k,v)=>k==='shape'?(v==='round'?'圓形':'方形'):k==='tilt'?tiltTxt(v):(k==='m'?v.toFixed(1):v)+unit[k];
+let exps=[],cur=null,base=snap(),pend=null;
+function store(){try{localStorage.setItem('lab-v3',JSON.stringify({exps,cur,grp:$('wgrp').value}))}catch(e){}}
+function newExp(){cur={n:exps.length+1,v:'',p:'',why:'',rows:[],e:'',h0:hNow()};base=snap();render();applyLock()}
+function allowed(k){if(!cur||!cur.v)return true;if(!cur.p)return false;return NAME2K[cur.v]===k}
+function nudgeLock(){const m=$('lockmsg');m.animate&&m.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:300})}
+function applyLock(){
+  for(const row of document.querySelectorAll('.row[data-v]')){const k=row.dataset.v;
+    const ok=k==='pre'?(!cur||!cur.v):allowed(k);row.classList.toggle('locked',!ok);row.classList.toggle('mine',!!(cur&&cur.v&&cur.p&&NAME2K[cur.v]===k));
+    for(const el of row.querySelectorAll('input,button'))el.disabled=!ok}
+  $('lockmsg').textContent=!cur||!cur.v?'':!cur.p?'先在「實驗紀錄」第 2 步猜猜看，才能開始調整。':'這次實驗只能調整「'+cur.v+'」，其他設定已鎖定。';
+  $('hint').textContent=!cur||!cur.v?'拖動球可以移動位置，拖動機身可以傾斜，點機身下方的「電源」開關風扇':!cur.p?'先猜猜看，再動手調整':'現在可以調整：'+cur.v}
+function changed(desc,v){if(qMode)return;if(!cur||!cur.v||!cur.p){base=snap();return}pend={desc,v,at:performance.now()}}
+function diff(){const n=snap(),out=[],vars=[];
+  for(const [k,key] of Object.entries(KEYS))if(n[key]!==base[key]){
+    let s=VNAME[k]+' '+fmtV(key,base[key])+' → '+fmtV(key,n[key]);
+    if(key!=='shape'){const dv=key==='tilt'?Math.abs(n[key])-Math.abs(base[key]):n[key]-base[key];const a=Math.abs(dv);
+      s+=key==='tilt'?`（傾斜${dv>0?'增加':'減少'} ${a}°）`:`（${dv>0?'增加':'減少'} ${key==='m'?a.toFixed(1):a}${unit[key]}）`}
+    out.push(s);vars.push(VNAME[k])}
+  if(n.on!==base.on){out.push('電源'+(n.on?'打開':'關掉'));vars.push('電源')}return {out,vars}}
+function judgeOf(x){const r=x.rows[x.rows.length-1];if(!r||!x.p)return '';
+  const fell=r.res==='掉落',dh=r.hn-x.h0;
+  const ok={浮得更高:!fell&&dh>0.5,浮得更低:!fell&&dh<-0.5,掉下來:fell,回到中間:r.res==='穩定',跟原本一樣:!fell&&Math.abs(dh)<=0.5}[x.p];
+  return ok?'✓ 猜對了！':'✗ 跟我猜的不一樣'}
+function capture(alert){const d=diff();const desc=d.out.join('；')||(pend&&pend.desc)||'目前設定';
+  const res=alert?'警示':shown,hn=res==='掉落'?0:hNow();
+  cur.rows.push({desc,res,hn,alert:!!alert});
+  if(!alert){base=snap();pend=null}render();store()}
+function warnRow(){if(cur&&cur.v&&cur.p&&pend)capture(true)}
+function resTxt(r,x){const dh=Math.round((r.hn-x.h0)*10)/10;
+  return r.res==='掉落'?'球掉下來了':'離吹孔 '+r.hn+' 公分'+(Math.abs(dh)>=0.1?`（比原本${dh>0?'高':'低'} ${Math.abs(dh)} 公分）`:'（和原本差不多）')}
+function render(){
+  const doneV=new Set(exps.map(x=>x.v));
+  $('vars').innerHTML=VARS.map(([k,n])=>`<button data-n="${n}" aria-pressed="${cur.v===n}" class="${doneV.has(n)?'doneV':''}" ${doneV.has(n)||cur.rows.length&&cur.v!==n?'disabled':''}>${n}</button>`).join('');
+  $('s1note').textContent=cur.v?(cur.rows.length?'這個實驗的變因已固定。':'還沒開始改變前，可以換一個變因。'):'選好以後，其他設定會鎖起來。'+(doneV.size?'畫線的是做過的變因。':'');
+  const locked=cur.rows.length>0;
+  for(const b of $('pick').children){b.setAttribute('aria-pressed',b.textContent===cur.p);b.disabled=!cur.v||locked}
+  $('pwhy').value=cur.why;$('pwhy').disabled=!cur.v||locked;
+  const r=cur.rows[cur.rows.length-1];
+  if(r){$('fres').innerHTML=esc(r.res==='警示'?'！球快要掉下來':r.res)+`<small>改了：${esc(r.desc)}</small><small>${esc(resTxt(r,cur))}・已自動記錄 ${cur.rows.length} 次</small>`}
+  else $('fres').innerHTML='—<small>'+(cur.p?'去調整「'+esc(cur.v)+'」，等球停下來':'猜完以後，去調整你選的變因')+'</small>';
+  const j=judgeOf(cur);$('fjudge').textContent=j||(cur.p?'等結果出來……':'—');$('fjudge').style.color=j.startsWith('✓')?'#16a34a':j?'#dc2626':'var(--mute)';
+  $('ewhy').value=cur.e;$('ewhy').disabled=!r;
+  const st=[!!cur.v,!!cur.p,!!r,!!cur.e];['s1','s2','s3','s4'].forEach((id,i)=>{const e=$(id);e.classList.toggle('ok',st[i]);e.classList.toggle('now',!st[i]&&st.slice(0,i).every(Boolean))});
+  $('list').innerHTML=exps.map(x=>{const r=x.rows[x.rows.length-1];return `<div><b>實驗 ${x.n}</b>　改變：${esc(r?r.desc:x.v)}　我猜：${esc(x.p||'—')}　結果：${esc(r?r.res+'，'+resTxt(r,x):'—')}　${esc(x.j||'')}</div>`}).join('')}
+setInterval(()=>{if(!pend||drag||tiltDrag||paused||qMode)return;const age=performance.now()-pend.at;
+  if(((shown==='穩定'||shown==='掉落')&&age>1500)||age>6000)capture(false)},300);
+['m','d','w','tl'].forEach(k=>$(k).addEventListener('change',()=>changed('','')));
+$('vars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||cur.rows.length)return;
+  cur.v=cur.v===b.dataset.n?'':b.dataset.n;cur.p='';cur.h0=hNow();base=snap();pend=null;render();applyLock();store()});
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;cur.p=cur.p===b.textContent?'':b.textContent;cur.h0=hNow();base=snap();render();applyLock();store()});
+$('pwhy').addEventListener('input',()=>{cur.why=$('pwhy').value;store()});
+$('ewhy').addEventListener('input',()=>{cur.e=$('ewhy').value;store();$('s4').classList.toggle('ok',!!cur.e)});
+$('wgrp').addEventListener('input',store);
+$('done').onclick=()=>{if(!cur.rows.length){$('msg').textContent='先完成第 1～3 步，有結果以後再按完成';return}cur.j=judgeOf(cur);exps.push(cur);newExp();resetSettings();store();$('msg').textContent='已完成實驗 '+exps.length+'，設定已回到原始狀態，換下一個變因吧！'};
+let clearArm=0;$('clearAll').onclick=()=>{const now=Date.now();if(now-clearArm>4000){clearArm=now;$('msg').textContent='再按一次「清除所有紀錄」才會真的清除';return}exps=[];newExp();store();$('msg').textContent='已清除所有紀錄'};
+try{const d=JSON.parse(localStorage.getItem('lab-v3')||'null');if(d){exps=d.exps||[];cur=d.cur;$('wgrp').value=d.grp||''}}catch(e){}
+sync();
+if(!cur)newExp();else{render();applyLock()}
+
+// ---------- thinking task (side by side with the canvas)
+const ANS={L:'流速快、氣壓小',R:'流速慢、氣壓大',push:'左邊（回到中央）',f1:'貼著',f3:'小'};
+let WS={f:{},score:''},qMode=false,qChecked=false,saved=null;
+function wsStore(){try{localStorage.setItem('lab-v3-ws',JSON.stringify(WS))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem('lab-v3-ws')||'null');if(d&&d.f)WS=d}catch(e){}
+for(const sel of document.querySelectorAll('[data-f]')){sel.value=WS.f[sel.dataset.f]||'';sel.addEventListener('change',()=>{WS.f[sel.dataset.f]=sel.value;qChecked=false;sel.classList.remove('ok','no');wsStore()})}
+function setQuestion(){P.on=true;$('tl').value=0;sync();P.tilt=0;geo();const w=wld(0.014,0.1);Object.assign(ball,{x:w.x,y:w.y,vx:0,vy:0});paused=true;$('pause').textContent='繼續';trail=[]}
+function startTask(){saved={P:{...P},ball:{...ball},paused};qMode=true;document.body.classList.add('q');setQuestion();window.scrollTo({top:$('cv').closest('main').offsetTop-8,behavior:'smooth'})}
+function endTask(){qMode=false;document.body.classList.remove('q');if(saved){Object.assign(P,saved.P);$('tl').value=P.tilt;$('w').value=P.w;$('m').value=P.m;$('d').value=P.d;setShape(P.shape);sync();geo();Object.assign(ball,saved.ball);paused=saved.paused;$('pause').textContent=paused?'繼續':'暫停'}base=snap();pend=null}
+$('goTask').onclick=startTask;$('endq').onclick=endTask;
+$('play').onclick=()=>{if(paused){paused=false;trail=[];trailUntil=performance.now()+3500;$('play').textContent='再擺一次題目'}else{setQuestion();$('play').textContent='放開球，看它怎麼動'}};
+$('chk3').onclick=()=>{let ok=0,n=0;for(const sel of document.querySelectorAll('[data-f]')){n++;const r=sel.value===ANS[sel.dataset.f];if(r)ok++;sel.classList.toggle('ok',r);sel.classList.toggle('no',!r)}
+  qChecked=true;WS.score=ok+' / '+n;wsStore();$('res3').textContent=ok===n?'全部答對！'+WS.score:'答對 '+WS.score+'，紅色的再想想看';$('res3').style.color=ok===n?'#16a34a':'#dc2626'};
+
+// ---------- PDF (drawn on our own canvas, no screenshot library)
+let DL=null;(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){DL=null}})();
+function wrap(c,text,w){const out=[];for(const para of String(text).split('\n')){let line='';for(const ch of para){if(c.measureText(line+ch).width>w&&line){out.push(line);line=ch}else line+=ch}out.push(line)}return out}
+function renderPages(all){
+  const W=1240,H=1754,M=80,FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  const pages=[];let c,y;
+  const newPage=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);c.textBaseline='top';pages.push(cv);y=M};
+  const text=(t,size,opt={})=>{c.font=`${opt.bold?700:400} ${size}px ${FONT}`;c.fillStyle=opt.color||'#111';const ls=wrap(c,t,opt.w||W-2*M);
+    for(const l of ls){if(y+size*1.5>H-M)newPage(),c.font=`${opt.bold?700:400} ${size}px ${FONT}`,c.fillStyle=opt.color||'#111';c.fillText(l,opt.x||M,y);y+=size*1.5}};
+  newPage();
+  text('懸浮球實驗室｜實驗紀錄單',44,{bold:1,color:'#1e3a8a'});y+=6;
+  text('組別：'+($('wgrp').value||'＿＿＿＿')+'　　組員：＿＿＿＿＿＿＿＿＿＿　　日期：'+new Date().toLocaleDateString('zh-TW'),26);
+  text('規則：一次只改變一個變因，其他設定保持不變。先猜 → 動手改變看結果 → 想原因。',22,{color:'#555'});y+=16;
+  const cols=[60,250,250,300,220],heads=['#','改變了什麼（改變量）','我猜球會（理由）','結果（模擬器自動記錄）','猜對了嗎？為什麼？'],x0=M,fs=22,pad=10;
+  const row=(cells,head)=>{c.font=`${head?700:400} ${fs}px ${FONT}`;const lines=cells.map((t,i)=>wrap(c,t,cols[i]-pad*2));const h=Math.max(...lines.map(l=>l.length))*fs*1.45+pad*2;
+    if(y+h>H-M){newPage();if(!head)row(heads,1)}
+    let x=x0;c.strokeStyle='#888';c.lineWidth=1.5;
+    for(let i=0;i<cols.length;i++){if(head){c.fillStyle='#e8f0ff';c.fillRect(x,y,cols[i],h)}c.strokeRect(x,y,cols[i],h);c.fillStyle='#111';c.font=`${head?700:400} ${fs}px ${FONT}`;
+      lines[i].forEach((l,k)=>c.fillText(l,x+pad,y+pad+k*fs*1.45));x+=cols[i]}y+=h};
+  row(heads,1);
+  for(const x of all){const r=x.rows[x.rows.length-1];
+    const changes=[...new Set(x.rows.map(z=>z.desc))].join('\n');
+    row([String(x.n),(x.v||'—')+'\n'+changes,(x.p||'—')+(x.why?'\n因為：'+x.why:''),r?(r.res+'\n'+resTxt(r,x)+(x.rows.some(z=>z.alert)?'\n（過程中出現警示）':'')):'—',(x.j||judgeOf(x)||'—')+(x.e?'\n因為：'+x.e:'')])}
+  y+=30;text('思考任務：球為什麼會回到中間？（球往右偏時）',28,{bold:1,color:'#1e3a8a'});y+=4;
+  const f=k=>WS.f[k]||'＿＿＿＿';
+  [['1. 球的左側（靠近氣流中央）：',f('L')],['2. 球的右側（外側的空氣）：',f('R')],['3. 所以球會被推向：',f('push')],['4. 康達效應：流動的空氣會',f('f1')+' 球的表面流動。'],['5. 白努利定律：流速變快的地方，氣壓會變',f('f3')+'。']].forEach(([a,b])=>text(a+' '+b,24));
+  if(WS.score)text('自我檢查：答對 '+WS.score,22,{color:'#555'});
+  return pages}
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})}
+function showImages(pages,why){$('shots').classList.add('on');$('shotsMsg').textContent=why+' 你可以長按（手機、平板）或按右鍵（電腦）下面的圖片，另存到裝置裡。';
+  $('shotsImgs').innerHTML='';for(const p of pages){const im=new Image();im.alt='實驗紀錄單';im.src=p.toDataURL('image/png');$('shotsImgs').append(im)}}
+$('pdf').onclick=async()=>{const all=[...exps,cur].filter(x=>x.rows.length);if(!all.length&&!WS.score){$('msg').textContent='還沒有任何紀錄，先完成一個實驗';return}
+  $('msg').textContent='正在產生 PDF……';$('shots').classList.remove('on');
+  try{await document.fonts?.ready}catch(e){}
+  const pages=renderPages(all);
+  let blob=null;
+  try{if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    const pdf=new window.jspdf.jsPDF({unit:'pt',format:'a4'});
+    pages.forEach((p,i)=>{if(i)pdf.addPage();pdf.addImage(p.toDataURL('image/jpeg',0.9),'JPEG',0,0,595.28,841.89)});
+    blob=pdf.output('blob')}catch(e){showImages(pages,'PDF 工具載入失敗，改成圖片。');$('msg').textContent='';return}
+  const name='懸浮球實驗室_實驗紀錄單'+($('wgrp').value?'_'+$('wgrp').value:'')+'.pdf';
+  if(!DL){showImages(pages,'這個畫面不能直接下載檔案。');$('msg').textContent='';return}
+  try{await DL.save({filename:name,data:blob});$('msg').textContent='已下載 PDF'}
+  catch(e){const code=e&&e.code;if(code==='declined'){$('msg').textContent='已取消下載';return}
+    if(code==='rate_limited'){$('msg').textContent='請稍等幾秒再按一次';return}
+    showImages(pages,'下載沒有成功（'+(code||'未知原因')+'）。');$('msg').textContent=''}};
+
+}
+</script>
+</body>
+</html>
