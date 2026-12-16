@@ -1,0 +1,22 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Dependencies & build output（若後續採用建置工具）
+node_modules/
+dist/
+.cache/
+
+# Cloudflare / local env
+.wrangler/
+.dev.vars
+.env
+.env.*
+
+# Test artifacts
+test-results/
+playwright-report/
+screenshots-tmp/
