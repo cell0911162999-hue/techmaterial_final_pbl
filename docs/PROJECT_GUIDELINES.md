@@ -156,8 +156,8 @@ Noto Sans TC（或其他適合繁體中文的無襯線字型）。〔提案〕�
 | Phase 0 | 建立專案規範、確認 Git 環境、整理資料清單 | 本文件、`MATERIALS_CHECKLIST.md`、`OPEN_QUESTIONS.md`、README | ✅ 完成 |
 | Phase 1 | 期中網站分析 | `docs/phase1-midterm-analysis.md` | ✅ 完成 |
 | Phase 2 | 期末教案分析與內容編輯：①教案內容分析 ②網站內容大綱 ③簡報分鏡 Storyboard ④資訊刪減紀錄＋教案待確認事項 | `docs/phase2-*.md` | 🟨 初稿完成，待使用者確認 |
-| Phase 3 | 網站設計提案（網站地圖、頁面配置、設計系統、模擬器整合方式） | `docs/phase3-design-proposal.md` | ⏳ 須使用者確認 |
-| Phase 4 | 網站開發 | 網站原始碼 | ⏳ |
+| Phase 3 | 網站設計提案（網站地圖、頁面配置、設計系統、模擬器整合方式） | 分鏡頁 `docs/storyboard.html` | ✅ 已確認 |
+| Phase 4 | 網站開發 | 網站原始碼 | 🟨 第一版完成 |
 | Phase 5 | 測試與部署 | 測試報告、Cloudflare Pages 部署 | ⏳ |
 
 ---
