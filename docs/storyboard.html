@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>風中不落的球說課分鏡</title>
+<meta name="claude:search" content="五分鐘說課網站的分鏡審閱頁：六個主要展示畫面以 16:9 投影草圖呈現，每個畫面旁列出秒數、核心訊息、口述重點與補充層。暖米白、奶油黃、陶土橘與灰青綠配色，含氣流與球的科學示意圖、五節課時間軸與模擬器版位。類似 Keynote 分鏡腳本或簡報企劃稿。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FAF6ED;--cream:#F4E5BE;--clay:#C98459;--clayd:#8E5530;--sage:#83A69D;--saged:#466A61;--ink:#38352E;--mute:#6B665C;--line:#E4DACA;--card:#FFFDF8;--blue:#3B6FB6;--red:#C0392B}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.1;margin:0 0 10px;font-weight:900}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.2;margin:0 0 6px}
+p{margin:0 0 10px}
+.top{background:var(--cream)}
+.lede{font-size:18px;max-width:60ch}
+.bar{display:flex;margin:22px 0 8px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.bar a{display:block;padding:10px 8px;color:var(--ink);text-decoration:none;border-inline-end:1px solid var(--line);font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar a:last-child{border:0}
+.bar a b{display:block;font-size:16px}
+.bar a.p2{background:#F7EBDD}
+.bar a.spare{background:repeating-linear-gradient(135deg,#fff 0 6px,#f1ece2 6px 12px);color:var(--mute)}
+.bar a:focus-visible,.nav button:focus-visible{outline:3px solid var(--clayd);outline-offset:2px}
+.legend{font-size:14px;color:var(--mute)}
+.shot{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start;border-top:1px solid var(--line)}
+@media(max-width:860px){.shot{grid-template-columns:minmax(0,1fr)}}
+.tag{display:inline-flex;gap:8px;align-items:baseline;font-size:15px;color:var(--mute);margin-bottom:6px}
+.tag b{color:var(--clayd);font-size:15px}
+.sec{font-variant-numeric:tabular-nums;background:var(--ink);color:#fff;border-radius:6px;padding:0 8px;font-weight:700}
+.notes dl{margin:0}
+.notes dt{font-weight:700;color:var(--saged);margin-top:12px;font-size:15px}
+.notes dd{margin:2px 0 0}
+.notes ul{margin:4px 0 0;padding-inline-start:20px}
+.notes li{margin:3px 0}
+.warn{background:#FBEFE6;border-inline-start:4px solid var(--clay);padding:8px 12px;border-radius:6px;font-size:15px;margin-top:12px}
+/* projection mock: 16:9, type scales with frame width */
+.slide{container-type:inline-size;aspect-ratio:16/9;background:var(--bg);border:1px solid #d8ccb6;border-radius:10px;box-shadow:0 8px 24px rgba(56,53,46,.12);overflow:hidden;position:relative}
+.in{position:absolute;inset:0;padding:4.2cqw 5cqw 3.4cqw;display:flex;flex-direction:column;gap:1.6cqw}
+.in h3{font-size:3.6cqw;line-height:1.2;margin:0;font-weight:900}
+.chrome{position:absolute;left:0;right:0;bottom:0;height:3.2cqw;display:flex;align-items:center;justify-content:space-between;padding:0 2cqw;font-size:1.25cqw;color:var(--mute);border-top:1px solid var(--line);background:#F6F0E3}
+.chrome i{font-style:normal;display:flex;gap:1.6cqw}
+.dots{display:flex;gap:.6cqw}.dots s{width:.9cqw;height:.9cqw;border-radius:50%;background:#d9cdb8}.dots s.on{background:var(--clay)}
+.kw{font-size:1.7cqw;color:var(--mute)}
+/* S1 */
+.cover{flex:1;display:grid;grid-template-columns:1.25fr .75fr;gap:3cqw;align-items:center}
+.cover .t{font-size:7cqw;line-height:1.05;font-weight:900;margin:0}
+.cover .st{font-size:2.6cqw;color:var(--clayd);font-weight:700;margin:.6cqw 0 2.4cqw}
+.cq{background:var(--cream);border-radius:1.2cqw;padding:1.8cqw 2.2cqw;font-size:3.1cqw;font-weight:900;line-height:1.3}
+.cq small{display:block;font-size:1.5cqw;color:var(--clayd);font-weight:700;margin-bottom:.4cqw}
+.strip{display:flex;flex-wrap:wrap;gap:.8cqw 2cqw;font-size:1.75cqw;margin-top:2cqw}
+.strip span{display:flex;gap:.6cqw;align-items:center}
+.strip span::before{content:"";width:1cqw;height:1cqw;border-radius:50%;background:var(--sage)}
+.team{font-size:1.7cqw;color:var(--mute);margin-top:1.2cqw}
+/* S2 */
+.br{flex:1;display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:1.4cqw;align-items:center}
+.col{background:var(--card);border-radius:1.2cqw;padding:1.8cqw;border:1px solid var(--line);display:flex;flex-direction:column;gap:1cqw}
+.col h4{margin:0;font-size:2.2cqw}
+.col p{margin:0;font-size:2.2cqw;line-height:1.4}
+.col.k h4{color:var(--saged)}
+.col.m{background:var(--cream);border:0;justify-content:center;text-align:center;align-self:stretch;margin-block:3cqw}
+.col.m p{font-size:2.6cqw;font-weight:900}
+.col.x h4{color:var(--clayd)}
+.arr{align-self:center;font-size:3cqw;color:var(--clay);font-weight:900}
+/* S3 */
+.cc{flex:1;display:grid;grid-template-columns:.9fr 1.1fr;gap:3cqw;align-items:center}
+.cc svg{width:100%;height:auto;display:block}
+.con{display:flex;flex-direction:column;gap:2cqw}
+.con div{border-inline-start:.6cqw solid var(--sage);padding-inline-start:1.6cqw}
+.con b{display:block;font-size:2.4cqw;color:var(--saged)}
+.con p{margin:.4cqw 0 0;font-size:2.15cqw;line-height:1.45;font-weight:500}
+/* S4 */
+.tl{flex:1;display:grid;grid-template-columns:auto 1fr;gap:0 1.6cqw;position:relative}
+.poe{grid-row:1/3;writing-mode:vertical-rl;font-size:1.5cqw;font-weight:700;color:var(--clayd);border-inline-start:.4cqw solid var(--clay);padding:0 .6cqw;text-align:center}
+.tl .row{grid-column:2;display:grid;grid-template-columns:4cqw 1.05fr 1.6fr;gap:1.4cqw;align-items:center;padding:.85cqw 0;border-bottom:1px solid var(--line)}
+.tl .row:last-child{border:0}
+.tl .n{width:3.6cqw;height:3.6cqw;border-radius:50%;background:var(--sage);color:#fff;display:grid;place-items:center;font-weight:900;font-size:1.9cqw}
+.tl .row b{font-size:2cqw;display:block;line-height:1.2}
+.tl .row em{font-style:normal;font-size:1.45cqw;color:var(--clayd);font-weight:700}
+.tl .row span{font-size:1.75cqw;line-height:1.35}
+.tl .row.sim{background:#F7EBDD;border-radius:1cqw;padding-inline:1cqw;margin-inline:-1cqw}
+.tl .row.sim .n{background:var(--clay)}
+.sp{grid-column:1}
+/* S5 */
+.simhd{display:flex;flex-wrap:wrap;align-items:baseline;gap:.6cqw 2cqw}
+.simhd h3{font-size:2.6cqw}
+.simhd p{margin:0;font-size:2cqw;font-weight:700;background:var(--cream);padding:.3cqw 1.2cqw;border-radius:.8cqw}
+.simbox{flex:1;border:.2cqw dashed var(--sage);border-radius:1.2cqw;display:grid;place-items:center;text-align:center;background:repeating-linear-gradient(135deg,#fff 0 1.2cqw,#F7F2E8 1.2cqw 2.4cqw);font-size:2cqw;color:var(--saged);font-weight:700}
+.simbox small{display:block;font-size:1.5cqw;font-weight:400;color:var(--mute);margin-top:.6cqw}
+.tools{display:flex;gap:1cqw;justify-content:flex-end}
+.tools span{font-size:1.4cqw;border:1px solid var(--line);background:var(--card);border-radius:.8cqw;padding:.3cqw 1.2cqw}
+/* S6 */
+.ap{flex:1;align-items:center;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.8cqw}
+.ap div{background:var(--card);border:1px solid var(--line);border-radius:1.2cqw;padding:1.6cqw;display:flex;flex-direction:column;gap:1cqw}
+.ap svg{height:13cqw;width:100%}
+.ap p{margin:0;font-size:2.1cqw;line-height:1.4;font-weight:500}
+.ap em{font-style:normal;font-size:1.4cqw;color:var(--clayd);font-weight:700}
+.ans{background:var(--cream);border-radius:1.2cqw;padding:1.3cqw 2cqw;font-size:2.15cqw;font-weight:700;line-height:1.4}
+.ans small{display:block;font-size:1.4cqw;color:var(--clayd)}
+/* lower */
+.spare h2,.todo h2{margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.box h3{margin:0 0 6px;font-size:19px}
+.box ul{margin:0;padding-inline-start:20px}
+.todo{background:#F1F5F3}
+.todo li{margin:6px 0}
+.nav{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;z-index:5}
+.nav button{min-width:48px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(56,53,46,.15)}
+footer{font-size:14px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="band top"><div class="wrap">
+<h1>風中不落的球：5 分鐘說課分鏡</h1>
+<p class="lede">說課主線只有 6 個畫面，合計約 4 分 40 秒，預留 20 秒緩衝。下方每個畫面左邊是投影草圖，右邊是秒數、核心訊息與口述重點。五節課的細節和完整教案不在主線裡，放在補充層，提問時再開。</p>
+<nav class="bar" id="bar" aria-label="畫面與時間分配"></nav>
+<p class="legend">色塊寬度＝時間比例。陶土色底是 PART 02（先備知識與新概念），斜線是緩衝時間。可以用 ← → 鍵或右下角按鈕切換畫面。</p>
+</div></header>
+
+<main>
+
+<section class="band" id="s1"><div class="wrap shot">
+<div class="slide"><div class="in">
+ <div class="cover">
+  <div>
+   <p class="t">風中不落的球</p>
+   <p class="st">流速與壓力的探究</p>
+   <div class="strip"><span>國小六年級下學期</span><span>自然 × 科技</span><span>5 節・200 分鐘</span><span>教具：火箭懸浮球</span></div>
+   <p class="team">科技教材教法　期末試教｜第五組　林宥潁・陳芊蕙・張鈞翔・黃楷媜</p>
+  </div>
+  <div class="cq"><small>核心問題</small>流動的空氣，怎麼把球留在氣流中？</div>
+ </div>
+</div><div class="chrome"><span>PART 01 教案概覽</span><span class="dots"></span><i><span>1 / 6</span></i></div></div>
+<div class="notes">
+ <div class="tag"><span class="sec">25 秒</span><b>S1｜封面＋核心問題</b></div>
+ <h2>這是一份什麼樣的教案</h2>
+ <dl>
+  <dt>核心訊息</dt><dd>整份教案只追問一件事：流動的空氣怎麼把球留在氣流中</dd>
+  <dt>口述重點</dt><dd><ul><li>課程定位一句：從「流體能傳送力量」的舊經驗出發，讓學生自行歸納「流速快的地方壓力小」</li><li>五節課以 POE 探究為主軸（細節留到 S4）</li></ul></dd>
+  <dt>合併與刪減</dt><dd>原本的封面、核心問題、課程資訊三個畫面合成一個；核心素養、跨領域說明改為口述或放補充層</dd>
+ </dl>
+ <p class="warn">教案名稱照教案寫「流速與壓力的探究」，開發指令寫的是「探究流速與壓力」（Q5）</p>
+</div>
+</div></section>
+
+<section class="band" id="s2"><div class="wrap shot">
+<div class="slide"><div class="in">
+ <h3>學生知道風能推動物體，卻說不出球為什麼不會偏出氣流</h3>
+ <div class="br">
+  <div class="col k"><h4>學生已經會</h4><p>空氣會流動，形成風</p><p>空氣和水受擠壓能傳送力量</p><p>力有大小和方向，會改變物體運動</p></div>
+  <div class="arr">→</div>
+  <div class="col m"><p>舊解釋<br>「風把球往上推」</p></div>
+  <div class="arr">→</div>
+  <div class="col x"><h4>解釋不了的現象</h4><p>兩張紙中間吹氣，紙張反而靠攏</p><p>球被推離中央，會自己回到中間</p></div>
+ </div>
+ <p class="kw">先備知識：自然第二學習階段・六下「流體傳送動力」</p>
+</div><div class="chrome"><span>PART 02 先備知識與新概念</span><span class="dots"></span><i><span>2 / 6</span></i></div></div>
+<div class="notes">
+ <div class="tag"><span class="sec">40 秒</span><b>S2｜已知 → 概念橋接</b></div>
+ <h2>學生原本會什麼，哪裡卡住</h2>
+ <dl>
+  <dt>核心訊息</dt><dd>舊經驗說得出球會浮起，卻說不出球為什麼留在氣流中，這就是學新概念的入口</dd>
+  <dt>口述重點</dt><dd><ul><li>學生在六下學過流體能傳送力量（打氣筒、水車、油壓千斤頂）</li><li>能力面口頭帶過：會操作簡單器材、會在平板上點選拖曳、有小組分工經驗</li><li>兩個現象在第一、二節出現，讓舊經驗失靈</li></ul></dd>
+  <dt>補充層</dt><dd>先備知識完整清單與課綱代碼（INd-Ⅱ-4、INc-Ⅱ-5 等）</dd>
+ </dl>
+</div>
+</div></section>
+
+<section class="band" id="s3"><div class="wrap shot">
+<div class="slide"><div class="in">
+ <h3>流動的空氣貼著球面流動，流速快的一側壓力小</h3>
+ <div class="cc">
+  <svg viewBox="20 20 300 285" role="img" aria-label="球偏到向上氣流的右側，氣流貼著球的左側繞過，紅色箭頭表示球被推回氣流中央">
+   <defs>
+    <marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3B6FB6"/></marker>
+    <marker id="mr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C0392B"/></marker>
+   </defs>
+   <rect x="150" y="262" width="60" height="38" rx="6" fill="#83A69D"/>
+   <text x="180" y="286" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">出風口</text>
+   <path d="M160 258 L160 40" stroke="#3B6FB6" stroke-width="3" fill="none" marker-end="url(#mb)" opacity=".55"/>
+   <path d="M180 258 C180 200 172 170 178 140 C186 105 212 95 214 60 L214 40" stroke="#3B6FB6" stroke-width="4" fill="none" marker-end="url(#mb)"/>
+   <path d="M196 258 C196 215 192 190 198 165 C204 140 236 120 238 90" stroke="#3B6FB6" stroke-width="4" fill="none" marker-end="url(#mb)"/>
+   <circle cx="236" cy="150" r="34" fill="#F4E5BE" stroke="#8E5530" stroke-width="2"/>
+   <path d="M198 150 L150 150" stroke="#C0392B" stroke-width="7" marker-end="url(#mr)"/>
+   <text x="148" y="84" text-anchor="end" font-size="15" fill="#38352E" font-weight="700">靠中央一側</text>
+   <text x="148" y="104" text-anchor="end" font-size="15" fill="#3B6FB6" font-weight="700">流速快、壓力小</text>
+   <text x="140" y="190" text-anchor="end" font-size="15" fill="#C0392B" font-weight="700">球被推回中央</text>
+  </svg>
+  <div class="con">
+   <div><b>康達效應</b><p>流動的空氣會貼著弧形表面流動，氣流貼著球面繞過去，像把球「包住」一樣</p></div>
+   <div><b>白努利定律</b><p>同一股流動的空氣，流速變快的地方壓力變小。流速較快的一側壓力較小，物體會被推向該側。</p></div>
+  </div>
+ </div>
+</div><div class="chrome"><span>PART 02 先備知識與新概念</span><span class="dots"></span><i><span>3 / 6</span></i></div></div>
+<div class="notes">
+ <div class="tag"><span class="sec">45 秒</span><b>S3｜核心新概念</b></div>
+ <h2>這份教案要建立的科學概念</h2>
+ <dl>
+  <dt>核心訊息</dt><dd>兩個概念合起來，解釋球為什麼被留在氣流中</dd>
+  <dt>口述重點</dt><dd><ul><li>白努利定律不在國小課綱中，不要求記憶定律名稱，由學生從實驗自行歸納「流速快的地方壓力小」</li><li>新舊連結：流體除了受擠壓能推動物體，流速不同也會造成壓力差</li></ul></dd>
+  <dt>圖例</dt><dd>藍色箭頭＝氣流方向、紅色箭頭＝壓力推擠方向，和教案學習單的圖例一致（Q8）</dd>
+ </dl>
+ <p class="warn">示意圖刻意不寫「外側靜止空氣氣壓較大」，概念文字採用教案〈專題摘要〉的寫法。科學表述是否這樣處理，請確認（Q7）</p>
+</div>
+</div></section>
+
+<section class="band" id="s4"><div class="wrap shot">
+<div class="slide"><div class="in">
+ <h3>五節課：先預測，再觀察解釋，接著驗證、應用、遷移</h3>
+ <div class="tl" id="tl"></div>
+</div><div class="chrome"><span>PART 03 五節課教學流程</span><span class="dots"></span><i><span>4 / 6</span></i></div></div>
+<div class="notes">
+ <div class="tag"><span class="sec">70 秒</span><b>S4｜五節課架構</b></div>
+ <h2>為什麼安排這五節，每節扮演什麼角色</h2>
+ <dl>
+  <dt>核心訊息</dt><dd>從舊經驗預測，到認識原理、驗證、應用、遷移，模擬器在第三節介入</dd>
+  <dt>口述重點</dt><dd>每節一句，約 12 秒；第三節只說「用模擬器驗證」，接著切到 S5 示範</dd>
+  <dt>互動</dt><dd>點任一節會展開該節細節（關鍵提問、學生活動、評量），供提問時使用，不在 5 分鐘主線中</dd>
+  <dt>合併與刪減</dt><dd>原本五節各一個畫面（S10–S14），因時間只有 5 分鐘改為補充層。評量只留下每節的學習證據名稱</dd>
+ </dl>
+ <p class="warn">教案稱為 POE，第二節同時是觀察和解釋，第三到五節不屬於 POE 階段，照教案標示，不寫成 POER（Q6）</p>
+</div>
+</div></section>
+
+<section class="band" id="s5"><div class="wrap shot">
+<div class="slide"><div class="in">
+ <div class="simhd"><h3>懸浮球實驗室｜第三節</h3><p>把球拖離氣流中央，它會被拉回來還是掉下去？</p></div>
+ <div class="simbox"><div>互動模擬器本體<small>約占畫面 85% 高度・同網域嵌入</small></div></div>
+ <div class="tools"><span>⛶ 全螢幕</span><span>↺ 重新設定</span><span>← 返回說課位置</span><span>↗ 另開新頁</span></div>
+</div><div class="chrome"><span>PART 04 互動模擬器</span><span class="dots"></span><i><span>5 / 6</span></i></div></div>
+<div class="notes">
+ <div class="tag"><span class="sec">60 秒</span><b>S5｜模擬器現場示範</b></div>
+ <h2>科技工具怎麼幫學生看見看不見的氣流</h2>
+ <dl>
+  <dt>核心訊息</dt><dd>學生一次只改一個變因，並用氣流箭頭判斷球兩側的流速與氣壓</dd>
+  <dt>示範順序（都是模擬器既有功能）</dt><dd><ul><li>輕推球到右邊，看橘色軌跡：球回到中間</li><li>傾斜機身，出現紅色「！」警示，再傾斜球就掉落</li><li>帶過「選一個變因 → 先猜 → 看結果」的自動紀錄</li></ul></dd>
+  <dt>不放的內容</dt><dd>變因清單、操作步驟、原理說明，模擬器裡已經有</dd>
+ </dl>
+ <p class="warn">模擬器只調整外觀、投影字級與 PDF 下載相容性，計算與科學說明不動（Q12、Q13）</p>
+</div>
+</div></section>
+
+<section class="band" id="s6"><div class="wrap shot">
+<div class="slide"><div class="in">
+ <h3>學完以後，學生能用「流速快、壓力小」解釋這些現象</h3>
+ <div class="ap">
+  <div><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="52" y="62" width="16" height="16" rx="2" fill="#83A69D"/><path d="M60 62V14" stroke="#3B6FB6" stroke-width="3"/><circle cx="64" cy="30" r="10" fill="#F4E5BE" stroke="#8E5530" stroke-width="1.5"/></svg><p>球被推離中央，會回到氣流中間</p><em>第三節</em></div>
+  <div><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M44 30 L50 76 H70 L76 30" fill="none" stroke="#8E5530" stroke-width="2.5"/><circle cx="60" cy="40" r="7" fill="#fff" stroke="#38352E" stroke-width="1.5"/><path d="M14 24 H100" stroke="#3B6FB6" stroke-width="3"/><path d="M60 32 V10" stroke="#C0392B" stroke-width="3"/></svg><p>在杯口上方水平快速吹氣，乒乓球飛出杯外</p><em>第四節</em></div>
+  <div><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 30 C30 12 80 12 110 30 Z" fill="#F4E5BE" stroke="#8E5530" stroke-width="1.5"/><path d="M60 22 V2" stroke="#C0392B" stroke-width="3"/><path d="M10 56 H110 C80 74 30 74 10 56Z" fill="#E7EFEC" stroke="#466A61" stroke-width="1.5"/><path d="M60 66 V80" stroke="#C0392B" stroke-width="3"/></svg><p>機翼上凸下平產生升力，F1 尾翼上平下凸產生下壓力</p><em>第五節</em></div>
+ </div>
+ <div class="ans"><small>回到核心問題</small>流動的空氣貼著球面流動，靠中央一側流速快、壓力小，球就被留在氣流中</div>
+</div><div class="chrome"><span>PART 03 概念應用與統整</span><span class="dots"></span><i><span>6 / 6</span></i></div></div>
+<div class="notes">
+ <div class="tag"><span class="sec">40 秒</span><b>S6｜概念應用＋回到核心問題</b></div>
+ <h2>學完能解釋什麼</h2>
+ <dl>
+  <dt>核心訊息</dt><dd>新概念能遷移到杯中吹球、機翼與賽車尾翼，最後回答核心問題</dd>
+  <dt>口述重點</dt><dd><ul><li>生活聯想帶一句：捷運黃線、噴霧器、滑翔傘</li><li>結尾用一句話回答核心問題</li></ul></dd>
+  <dt>重複檢查</dt><dd>底部結論和 S3 有部分重疊，屬於結尾統整；如果覺得多餘可以刪掉，畫面仍然成立</dd>
+ </dl>
+</div>
+</div></section>
+
+<section class="band spare"><div class="wrap">
+<h2>補充層：不在 5 分鐘主線，提問時打開</h2>
+<div class="grid2">
+ <div class="box"><h3>五節課細節</h3><ul><li>在 S4 點節次展開</li><li>關鍵提問、三步驟學生活動、預期能力、學習證據</li><li>第三節附「開啟模擬器」按鈕</li></ul></div>
+ <div class="box"><h3>先備知識完整版</h3><ul><li>知識與能力雙欄</li><li>第二學習階段課綱代碼</li><li>南一版六下單元</li></ul></div>
+ <div class="box"><h3>完整教案與教材（次要導覽）</h3><ul><li>完整教案線上預覽與下載</li><li>完整教案 PDF（已收到）</li><li>學習單 4 份（待提供定稿檔，見下方）</li><li>課綱對應、評量方式、參考資料</li></ul></div>
+</div>
+</div></section>
+
+<section class="band todo"><div class="wrap">
+<h2>請確認</h2>
+<ul>
+ <li><b>學習單 4 份：</b>您剛上傳的教案 PDF 和 Google 文件，附錄都還是 5 份（活動一預測單、活動三模擬器學習單、活動四挑戰實驗單、活動五反思單、活動五之二力圖學習單）。請告訴我刪掉或合併的是哪一份，並提供 4 份定稿檔案</li>
+ <li><b>Q7 科學表述：</b>S3 不使用「外側靜止空氣氣壓較大」的說法，是否同意</li>
+ <li><b>Q6 POE：</b>照教案標示 POE，不寫成 POER</li>
+ <li><b>S6 結尾句：</b>要保留還是刪除</li>
+</ul>
+</div></section>
+
+</main>
+<footer class="band"><div class="wrap">分鏡 v2（5 分鐘版）・所有畫面文字取自或濃縮自正式教案・草圖只示意版面與資訊層級，不是最終視覺</div></footer>
+<div class="nav"><button id="prev" aria-label="上一個畫面">←</button><button id="next" aria-label="下一個畫面">→</button></div>
+
+<script>
+{
+const S=[["s1","封面＋核心問題",25,""],["s2","已知 → 橋接",40,"p2"],["s3","核心新概念",45,"p2"],["s4","五節課架構",70,""],["s5","模擬器示範",60,""],["s6","應用＋結尾",40,""]];
+const total=300;
+const bar=document.getElementById("bar");
+bar.innerHTML=S.map((s,i)=>`<a href="#${s[0]}" class="${s[3]}" style="width:${s[2]/total*100}%" title="${s[1]} ${s[2]} 秒"><b>${i+1}</b>${s[1]}・${s[2]}秒</a>`).join("")+`<a class="spare" style="width:${(total-S.reduce((a,s)=>a+s[2],0))/total*100}%" title="緩衝 20 秒"><b>＋</b>緩衝</a>`;
+document.querySelectorAll(".dots").forEach((d,k)=>{d.innerHTML=S.map((_,i)=>`<s class="${i===k?"on":""}"></s>`).join("")});
+const L=[["風中的球","預測 P","吸管吹球，預測球被推離中央會怎樣","預測單"],["球為什麼不會掉出去","觀察 O・解釋 E","組裝火箭懸浮球，認識康達效應與白努利定律","作品檢核"],["懸浮球實驗室","驗證與比較","用模擬器一次只改一個變因，比較數據","模擬器學習單"],["不碰球的挑戰","應用","不碰杯、不碰球，把乒乓球吹出杯外","挑戰實驗單"],["生活中的白努利高手","反思與遷移","比較預測與結果，標示機翼的氣流與升力","反思單・機翼力圖"]];
+document.getElementById("tl").innerHTML=`<div class="poe">POE</div>`+L.map((l,i)=>`<div class="row${i===2?" sim":""}"><div class="n">${i+1}</div><div><b>${l[0]}</b><em>${l[1]}</em></div><span>${l[2]}<br><em>${l[3]}</em></span></div>`).join("");
+const ids=S.map(s=>s[0]);
+function cur(){let k=0;ids.forEach((id,i)=>{if(document.getElementById(id).getBoundingClientRect().top<innerHeight*.4)k=i});return k}
+function go(d){const k=Math.max(0,Math.min(ids.length-1,cur()+d));document.getElementById(ids[k]).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
+document.getElementById("prev").onclick=()=>go(-1);
+document.getElementById("next").onclick=()=>go(1);
+addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;if(e.key==="ArrowRight"||e.key==="ArrowDown"&&e.altKey){e.preventDefault();go(1)}if(e.key==="ArrowLeft"){e.preventDefault();go(-1)}});
+}
+</script>
+</body>
+</html>

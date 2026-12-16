@@ -30,7 +30,7 @@
 | [`docs/phase1-midterm-analysis.md`](docs/phase1-midterm-analysis.md) | Phase 1：期中網站分析 |
 | [`docs/phase2-1-lesson-analysis.md`](docs/phase2-1-lesson-analysis.md) | Phase 2-1：教案內容分析 |
 | [`docs/phase2-2-site-outline.md`](docs/phase2-2-site-outline.md) | Phase 2-2：網站內容大綱 |
-| [`docs/phase2-3-storyboard.md`](docs/phase2-3-storyboard.md) | Phase 2-3：簡報分鏡 |
+| [`docs/phase2-3-storyboard.md`](docs/phase2-3-storyboard.md) | Phase 2-3：簡報分鏡（5 分鐘版，可瀏覽版本：[`docs/storyboard.html`](docs/storyboard.html)） |
 | [`docs/phase2-4-editing-log.md`](docs/phase2-4-editing-log.md) | Phase 2-4：資訊刪減紀錄與重複資訊審查 |
 | [`CLAUDE.md`](CLAUDE.md) | AI 協作開發須遵守的原則 |
 
@@ -44,6 +44,7 @@
 ├── CLAUDE.md
 ├── .gitignore
 ├── docs/                 # 規範、分析與分鏡文件
+├── files/                # 可下載檔案（完整教案 PDF）
 └── sim/
     └── original/         # 使用者提供的模擬器原始檔（不修改）
 ```
