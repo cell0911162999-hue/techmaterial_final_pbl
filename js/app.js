@@ -1,164 +1,140 @@
-/* 單頁說課網站：依 js/content.js 產生九個章節、上方導覽、教學活動分頁、模擬器控制與教案預覽。 */
+/* 單頁說課網站：依 js/content.js 產生封面與九個章節、上方導覽、教學活動分頁、模擬器控制與教案預覽。 */
 {
 const C = window.CONTENT;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const N = n => `<span class="num">${n}</span>`;
 const CN = ["一", "二", "三", "四", "五"];
 const SIM_SCALE = "1.25";
 
 /* ---------- 圖 ---------- */
-const SVG = {
-  /* 主視覺：火箭懸浮球的氣流包住球 */
-  hero: `<svg viewBox="0 0 520 640" role="img" aria-label="火箭懸浮球的出風口吹出向上的氣流，氣流貼著球面繞過去，把球留在氣流中">
-    <defs><marker id="ha" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#2F64AD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>
-    <marker id="hs" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#83A69D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
-    <circle cx="260" cy="250" r="214" fill="#F4E5BE"/>
-    <g fill="none" stroke-linecap="round">
-      <path d="M218 468 C196 380 124 312 122 236 C120 156 160 96 140 22" stroke="#83A69D" stroke-width="3" marker-end="url(#hs)"/>
-      <path d="M302 468 C324 380 396 312 398 236 C400 156 360 96 380 22" stroke="#83A69D" stroke-width="3" marker-end="url(#hs)"/>
-      <path d="M232 468 C222 384 168 324 166 250 C164 168 206 112 196 34" stroke="#2F64AD" stroke-width="4" opacity=".55" marker-end="url(#ha)"/>
-      <path d="M288 468 C298 384 352 324 354 250 C356 168 314 112 324 34" stroke="#2F64AD" stroke-width="4" opacity=".55" marker-end="url(#ha)"/>
-      <path d="M246 468 C246 390 196 336 194 250 C192 176 230 128 228 50" stroke="#2F64AD" stroke-width="5" marker-end="url(#ha)"/>
-      <path d="M274 468 C274 390 324 336 326 250 C328 176 290 128 292 50" stroke="#2F64AD" stroke-width="5" marker-end="url(#ha)"/>
-    </g>
-    <circle cx="260" cy="250" r="62" fill="#FFFDF8" stroke="#8E5530" stroke-width="5"/>
-    <circle cx="240" cy="228" r="14" fill="#F4E5BE"/>
-    <path d="M196 600 L210 500 Q260 470 310 500 L324 600 Z" fill="#C98459"/>
-    <rect x="236" y="466" width="48" height="22" rx="5" fill="#466A61"/>
-    <circle cx="260" cy="540" r="16" fill="#FFFDF8" stroke="#8E5530" stroke-width="4"/>
-    <path d="M196 600 L168 620 L170 576 Z M324 600 L352 620 L350 576 Z" fill="#466A61"/>
-    <path d="M120 624 H400" stroke="#C98459" stroke-width="4" stroke-linecap="round"/>
-  </svg>`,
-  /* 新概念圖：球偏到氣流右側時被推回中央 */
-  concept: `<svg viewBox="20 20 300 285" role="img" aria-label="球偏到向上氣流的右側，氣流貼著球的左側繞過，靠中央一側流速快、壓力小，紅色箭頭表示球被推回氣流中央">
-    <defs><marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F64AD"/></marker>
-    <marker id="mr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B23A2E"/></marker></defs>
-    <rect x="150" y="262" width="60" height="38" rx="6" fill="#466A61"/>
-    <text x="180" y="286" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">出風口</text>
-    <path d="M160 258 L160 40" stroke="#2F64AD" stroke-width="3" fill="none" marker-end="url(#mb)" opacity=".5"/>
-    <path d="M180 258 C180 200 172 170 178 140 C186 105 212 95 214 60 L214 40" stroke="#2F64AD" stroke-width="4" fill="none" marker-end="url(#mb)"/>
-    <path d="M196 258 C196 215 192 190 198 165 C204 140 236 120 238 90" stroke="#2F64AD" stroke-width="4" fill="none" marker-end="url(#mb)"/>
-    <circle cx="236" cy="150" r="34" fill="#F4E5BE" stroke="#8E5530" stroke-width="2"/>
-    <path d="M198 150 L150 150" stroke="#B23A2E" stroke-width="7" marker-end="url(#mr)"/>
-    <text x="148" y="84" text-anchor="end" font-size="15" fill="#38352E" font-weight="700">靠中央一側</text>
-    <text x="148" y="104" text-anchor="end" font-size="15" fill="#2F64AD" font-weight="700">流速快、壓力小</text>
-    <text x="140" y="190" text-anchor="end" font-size="15" fill="#B23A2E" font-weight="700">球被推回中央</text>
-  </svg>`,
-  /* 章節分隔：三條流線 */
-  flow: (i) => `<svg class="flowline" viewBox="0 0 1200 48" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke">
-    <path d="M0 ${24 + (i % 2 ? -6 : 6)} C 300 ${i % 2 ? 4 : 44}, 600 ${i % 2 ? 44 : 4}, 900 24 S 1150 ${i % 2 ? 10 : 38}, 1200 24" stroke="#83A69D" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-    <path d="M0 30 C 320 ${i % 2 ? 12 : 48}, 640 ${i % 2 ? 48 : 10}, 940 30 S 1160 ${i % 2 ? 18 : 42}, 1200 30" stroke="#C98459" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-    <path d="M0 18 C 280 ${i % 2 ? 0 : 36}, 560 ${i % 2 ? 36 : 0}, 860 18 S 1140 ${i % 2 ? 4 : 30}, 1200 18" stroke="#2F64AD" stroke-width="2" opacity=".45" vector-effect="non-scaling-stroke"/></g></svg>`
+/* 手繪線條裝飾（純裝飾，對螢幕閱讀器隱藏） */
+const LINE = {
+  a: `<svg viewBox="0 0 420 300" aria-hidden="true"><path d="M-10 230 C40 160 80 120 120 150 C160 180 150 280 110 270 C70 260 90 130 160 90 C230 50 250 170 220 200 C190 230 200 90 280 50 C330 25 380 10 420 -10"/></svg>`,
+  b: `<svg viewBox="0 0 480 330" aria-hidden="true"><path d="M-10 320 C50 240 110 220 140 250 C175 285 140 320 120 300 C95 275 110 160 170 120 C230 80 270 160 300 190 C340 230 380 210 400 150 C420 90 440 60 470 40"/></svg>`,
+  c: `<svg viewBox="0 0 380 260" aria-hidden="true"><path d="M20 10 C90 0 130 40 110 80 C90 120 20 110 30 70 C40 30 140 40 170 90 C200 140 150 190 120 170 C90 150 170 120 250 150 C300 170 340 200 370 230"/></svg>`
 };
+const deco = (...pos) => pos.map(p => `<span class="deco ${p}">${LINE[p.split("-")[0]]}</span>`).join("");
 
-/* ---------- 共用片段 ---------- */
-const head = (id, n, extra = "") => {
-  const s = C.sections[id];
-  return `<div class="hd"><span class="n">${n}</span><h2>${esc(s.title)}</h2>${extra}</div>`;
-};
-const codeList = (codes, withText = true) => `<ul class="codes">${codes.map(c => `<li><b>${esc(c)}</b>${withText && C.codes[c] ? `<span>${esc(C.codes[c])}</span>` : ""}</li>`).join("")}</ul>`;
-const section = (id, n, body, wheat) => `${n > 1 ? SVG.flow(n) : ""}<section class="sec${wheat ? " w" : ""}" id="${id}" aria-labelledby="${id}-h"><div class="wrap">${body.replace('<h2>', `<h2 id="${id}-h">`)}</div></section>`;
+/* 新概念圖：球偏到氣流右側時被推回中央 */
+const CONCEPT = `<svg viewBox="20 20 300 285" role="img" aria-label="球偏到向上氣流的右側，氣流貼著球的左側繞過，靠中央一側流速快、壓力小，紅色箭頭表示球被推回氣流中央">
+  <defs><marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3B63E0"/></marker>
+  <marker id="mr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#D93A3A"/></marker></defs>
+  <rect x="150" y="262" width="60" height="38" rx="8" fill="#3B63E0"/>
+  <text x="180" y="286" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">出風口</text>
+  <path d="M160 258 L160 40" stroke="#3B63E0" stroke-width="3" fill="none" marker-end="url(#mb)" opacity=".4"/>
+  <path d="M180 258 C180 200 172 170 178 140 C186 105 212 95 214 60 L214 40" stroke="#3B63E0" stroke-width="4" fill="none" marker-end="url(#mb)"/>
+  <path d="M196 258 C196 215 192 190 198 165 C204 140 236 120 238 90" stroke="#3B63E0" stroke-width="4" fill="none" marker-end="url(#mb)"/>
+  <circle cx="236" cy="150" r="34" fill="#fff" stroke="#1F1F1F" stroke-width="3"/>
+  <path d="M198 150 L150 150" stroke="#D93A3A" stroke-width="7" marker-end="url(#mr)"/>
+  <text x="148" y="84" text-anchor="end" font-size="15" fill="#1F1F1F" font-weight="700">靠中央一側</text>
+  <text x="148" y="104" text-anchor="end" font-size="15" fill="#3B63E0" font-weight="700">流速快、壓力小</text>
+  <text x="140" y="190" text-anchor="end" font-size="15" fill="#D93A3A" font-weight="700">球被推回中央</text>
+</svg>`;
 
-/* ---------- 1 課程定位 ---------- */
+/* ---------- 共用 ---------- */
+const head = (id, extra = "") => `<div class="hd"><h2 id="${id}-h">${esc(C.sections[id].title)}</h2>${extra}</div>`;
+const section = (id, body, decos = "") => `<section class="sec" id="${id}" aria-labelledby="${id}-h">${decos}<div class="wrap">${body}</div></section>`;
+const short = c => (C.codes[c] || "").replace(/。$/, "");
+
+/* ---------- 封面 ---------- */
 function s1() {
   const m = C.meta;
-  return `<section class="sec hero" id="s1" aria-labelledby="s1-h"><div class="wrap"><div class="g">
-    <div>
-      <p class="eyebrow">${esc(m.group)}・${esc(m.kind)}</p>
+  return `<section class="sec cover" id="s1" aria-labelledby="s1-h">${deco("c-tl", "b-bl")}<div class="wrap">
+    <div class="ct">
       <h1 id="s1-h">${esc(m.title)}</h1>
       <p class="sub">${esc(m.subtitle)}</p>
-      <div class="cq"><span class="lbl">核心問題</span><b>${esc(m.coreQuestion)}</b></div>
-      <p class="sum">${esc(m.summary)}</p>
-      <div class="acts"><a class="btn main" href="#s2">課程設計架構圖 ↓</a><a class="btn" href="#s7">懸浮球實驗室</a></div>
-      <dl class="facts">${m.facts.map(f => `<div><dt>${esc(f[0])}</dt><dd><b>${esc(f[1])}</b><span>${esc(f[2])}</span></dd></div>`).join("")}</dl>
-      <p class="team">教學設計　<b>${m.members.map(esc).join("、")}</b></p>
+      <p class="course">${esc(m.course)}　${esc(m.group)}</p>
+      <p class="mem">${m.members.map(esc).join("、")}</p>
     </div>
-    <div class="pic">${SVG.hero}</div>
-  </div></div></section>`;
+  </div></section>`;
 }
 
-/* ---------- 2 課程架構 ---------- */
+/* ---------- 教案簡介 ---------- */
 function s2() {
-  const st = C.structure;
-  return section("s2", 2, `${head("s2", 2)}
-    <div class="path">
-      <div class="poeband"><span>POE 探究 <i class="it">Predict · Observe · Explain</i></span></div><div class="gap"></div>
-      ${st.map(s => `<article class="step${s.sim ? " sim" : ""}">
-        <div class="top2">${N(s.n)}<span class="wk">第${CN[s.n - 1]}節</span></div>
-        <h3>${esc(s.name)}</h3>
-        <span class="chip ${s.poe ? "s" : "c"} stage">${esc(s.stage)}</span>
-        ${s.en ? `<span class="en it">${esc(s.en)}</span>` : ""}
-        ${s.sim ? `<a href="#s7">使用懸浮球實驗室 →</a>` : ""}
-        <p class="ev"><b>形成性評量</b>${esc(s.eval)}</p>
-      </article>`).join("")}
-    </div>`, true);
+  const t = C.intro;
+  return section("s2", `${head("s2")}
+    <div class="intro">
+      ${t.domains.map(d => `<div class="box"><span class="k">${esc(d[0])}</span><b>${esc(d[1])}</b></div>`).join("")}
+      <div class="box"><span class="k">教學節數</span><b>${esc(t.lessons)}</b></div>
+      <div class="box fill grade"><span class="k">實施年級</span><b>${esc(t.grade)}</b></div>
+      <div class="rows">
+        <div class="box row"><span class="k">已學過</span><b>${esc(t.learned)}</b></div>
+        <div class="box row"><span class="k">新概念</span><b>${esc(t.newc)}</b></div>
+      </div>
+    </div>`, deco("a-tl"));
 }
 
-/* ---------- 3 教學理念 ---------- */
+/* ---------- 設計理念 ---------- */
 function s3() {
-  const roman = ["i", "ii", "iii"];
-  return section("s3", 3, `${head("s3", 3)}
-    <div class="ideas">${C.ideas.map((d, i) => `<article class="idea"><span class="num">${roman[i]}</span><h3>${esc(d.h)}</h3><p>${esc(d.p)}</p></article>`).join("")}</div>
-    <div class="three">
-      <div class="card"><h3>總綱核心素養</h3><ul class="comp">${C.competencies.map(c => `<li>${N(c[0])}<b>${esc(c[1])}</b></li>`).join("")}</ul></div>
-      <div class="card"><h3>跨領域統整</h3><p>${esc(C.crossDomain)}</p></div>
-      <div class="card"><h3>教學設備</h3><p>${C.equipment.map(esc).join("、")}</p></div>
+  return section("s3", `${head("s3")}
+    <ol class="flow">${C.flow.map((f, i) => `<li class="box${i === C.flow.length - 1 ? " fill" : ""}"><b>${esc(f[0])}</b>${f[1] ? `<span>${esc(f[1])}</span>` : ""}</li>`).join("")}</ol>
+    <p class="cq"><span>核心問題</span>${esc(C.meta.coreQuestion)}</p>`, deco("a-tl", "b-br"));
+}
+
+/* ---------- 課程設計架構圖 ---------- */
+function s4() {
+  return section("s4", `${head("s4")}
+    <div class="poeband"><span>POE 探究</span></div>
+    <ol class="path">${C.structure.map(s => `<li class="box${s.sim ? " fill" : ""}">
+      <span class="k">第${CN[s.n - 1]}節</span><b>${esc(s.name)}</b><span class="stage">${esc(s.stage)}</span>
+      <span class="ev">${esc(s.eval)}</span></li>`).join("")}</ol>
+    <p class="note center">下方為各節形成性評量</p>`, deco("c-tl"));
+}
+
+/* ---------- 先備知識與新概念 ---------- */
+function s5() {
+  return section("s5", `${head("s5")}
+    <div class="pk">
+      <div class="box old">
+        <h3>舊經驗</h3>
+        ${C.prior.map(g => `<div class="gr"><p class="when"><b>${esc(g.when)}</b><span>${esc(g.where)}</span></p>
+          <ul>${g.items.map(it => `<li><b>${esc(it[0])}</b><span>${esc(it[1])}</span></li>`).join("")}</ul></div>`).join("")}
+      </div>
+      <span class="arr" aria-hidden="true"></span>
+      <div class="box new">
+        <h3>新概念<small>${esc(C.newConcept)}</small></h3>
+        <div class="concept">
+          <figure>${CONCEPT}<figcaption class="note"><span class="k-flow">藍色</span>＝氣流方向　<span class="k-push">紅色</span>＝壓力推擠方向</figcaption></figure>
+          <div class="con">${C.concepts.map(c => `<div><h4>${esc(c.name)}</h4><p>${esc(c.text)}</p></div>`).join("")}</div>
+        </div>
+      </div>
     </div>`);
 }
 
-/* ---------- 4 先備知識與新概念 ---------- */
-function s4() {
-  return section("s4", 4, `${head("s4", 4)}
-    <div class="pk">
-      <div class="old2"><h3 class="tbl-h">舊經驗</h3>
-        ${C.prior.map(g => `<div class="gr"><div class="when"><b>${esc(g.when)}</b><span>${esc(g.where)}</span></div>
-          <ul>${g.items.map(it => `<li><b>${esc(it[0])}</b>${esc(it[1])}</li>`).join("")}</ul></div>`).join("")}
-      </div>
-      <span class="arr" aria-hidden="true">→</span>
-      <div class="new2"><h3 class="tbl-h">新概念<small>${esc(C.newConcept)}</small></h3>
-        <div class="concept">
-          <figure>${SVG.concept}<figcaption class="note"><span class="k-flow">藍色</span>＝氣流方向　<span class="k-push">紅色</span>＝壓力推擠方向</figcaption></figure>
-          <div class="con">${C.concepts.map(c => `<div><h4>${esc(c.name)}<span class="it">${esc(c.en)}</span></h4><p>${esc(c.text)}</p></div>`).join("")}</div>
-        </div>
-      </div>
-    </div>`, true);
-}
-
-/* ---------- 5 學習目標 ---------- */
-function s5() {
-  const mx = C.matrix, txt = c => (C.codes[c] || "").replace(/。$/, "");
+/* ---------- 雙向細目表 ---------- */
+function s6() {
+  const mx = C.matrix;
   const rowCodes = r => r.split("、").map(x => x.startsWith("pa") ? "自 " + x : x);
-  return section("s5", 5, `${head("s5", 5)}
+  return section("s6", `${head("s6")}
     <table class="mx">
       <colgroup><col class="c0">${mx.cols.map(() => "<col>").join("")}</colgroup>
-      <thead><tr><th scope="col" class="corner">學習表現 ＼ 學習內容</th>${mx.cols.map(c => `<th scope="col"><b>${esc(c)}</b><span>${esc(txt(c))}</span></th>`).join("")}</tr></thead>
-      <tbody>${mx.rows.map(r => `<tr><th scope="row"><b>${esc(r[0])}</b>${rowCodes(r[0]).map(c => `<span>${esc(txt(c))}</span>`).join("")}</th>${r[1].map(v => v ? `<td class="on"><b>目標${CN[v - 1]}<small>活動${CN[v - 1]}</small></b><span>${esc(C.goals[v - 1])}</span></td>` : `<td class="off"></td>`).join("")}</tr>`).join("")}</tbody>
+      <thead><tr><th scope="col" class="corner">學習表現 ＼ 學習內容</th>${mx.cols.map(c => `<th scope="col"><b>${esc(c)}</b><span>${esc(short(c))}</span></th>`).join("")}</tr></thead>
+      <tbody>${mx.rows.map(r => `<tr><th scope="row"><b>${esc(r[0])}</b>${rowCodes(r[0]).map(c => `<span>${esc(short(c))}</span>`).join("")}</th>${r[1].map(v => v ? `<td class="on"><b>目標${CN[v - 1]}<small>活動${CN[v - 1]}</small></b><span>${esc(C.goals[v - 1])}</span></td>` : `<td class="off"></td>`).join("")}</tr>`).join("")}</tbody>
     </table>`);
 }
 
-/* ---------- 6 教學活動 ---------- */
+/* ---------- 教學活動 ---------- */
 function lessonPanel(l, i) {
   return `<div class="panel" role="tabpanel" id="lp${i}" aria-labelledby="lt${i}"${i ? " hidden" : ""}>
-    <div class="ph"><span class="chip c">第${CN[i]}節・40 分鐘</span><span class="chip ${i < 2 ? "s" : ""}">${esc(l.stage)}</span><h3>${esc(l.name)}</h3>
-      ${l.sim ? `<a class="btn main" href="#s7">懸浮球實驗室 ↓</a>` : ""}</div>
+    <div class="ph"><span class="chip">第${CN[i]}節・40 分鐘</span><span class="chip line">${esc(l.stage)}</span><h3>${esc(l.name)}</h3>
+      ${l.sim ? `<a class="btn main" href="#s8">懸浮球實驗室 ↓</a>` : ""}</div>
     <div class="pg">
-      <div><span class="lbl">活動學習目標</span><ol class="ol">${l.goals.map((g, k) => `<li>${N(k + 1)}<span>${esc(g)}</span></li>`).join("")}</ol></div>
+      <div><span class="lbl">活動學習目標</span><ol class="ol">${l.goals.map((g, k) => `<li><i>${k + 1}</i><span>${esc(g)}</span></li>`).join("")}</ol></div>
       <div><span class="lbl">評量方式</span><ul class="ev">${l.assess.map(a => `<li><b>${esc(a[0])}</b><span>${esc(a[1])}</span></li>`).join("")}</ul></div>
     </div>
     <p class="tools"><b>教學設備</b>${l.tools.map(esc).join("、")}</p>
   </div>`;
 }
-function s6() {
-  return section("s6", 6, `${head("s6", 6)}
-    <div class="tabs" role="tablist" aria-label="選擇節次">${C.lessons.map((l, i) => `<button class="tab" role="tab" id="lt${i}" aria-controls="lp${i}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}" data-tab="${i}">${N(i + 1)}<b>${esc(l.name)}</b><span>${esc(l.stage)}</span></button>`).join("")}</div>
-    ${C.lessons.map(lessonPanel).join("")}`, true);
+function s7() {
+  return section("s7", `${head("s7")}
+    <div class="tabs" role="tablist" aria-label="選擇節次">${C.lessons.map((l, i) => `<button class="tab" role="tab" id="lt${i}" aria-controls="lp${i}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}" data-tab="${i}"><i>${i + 1}</i><b>${esc(l.name)}</b></button>`).join("")}</div>
+    ${C.lessons.map(lessonPanel).join("")}`);
 }
 
-/* ---------- 7 實驗室 ---------- */
-function s7() {
+/* ---------- 實驗室 ---------- */
+function s8() {
   const s = C.sim;
-  return section("s7", 7, `${head("s7", 7, `<div class="simbar">
+  return section("s8", `${head("s8", `<div class="simbar">
       <button class="btn main" type="button" data-act="simfs">⛶ 全螢幕</button>
       <button class="btn" type="button" data-act="simreset">↺ 重新設定</button>
       <a class="btn" href="${esc(s.src)}?scale=${SIM_SCALE}" target="_blank" rel="noopener">↗ 另開新頁</a></div>`)}
@@ -168,42 +144,37 @@ function s7() {
     </div>`);
 }
 
-/* ---------- 8 評量方式 ---------- */
-function s8() {
-  return section("s8", 8, `${head("s8", 8)}
-    <div class="rub">
-      <div class="row hdr" aria-hidden="true"><span>項次</span><span>以學習表現作為評量標準</span><span>評量工具</span><span>具體評量方式</span></div>
-      ${C.assessment.map((a, i) => `<article class="row">${N(i + 1)}
-        <div>${codeList(a.perf, false)}<p class="note">對應學習內容　<b>${esc(a.content)}</b></p></div>
-        <div class="tool"><b>${esc(a.tool)}</b><span>${esc(a.lesson)}</span></div>
-        <p>${esc(a.basis)}</p></article>`).join("")}
-    </div>`, true);
+/* ---------- 評量方式 ---------- */
+function s9() {
+  return section("s9", `${head("s9")}
+    <table class="rub">
+      <thead><tr><th scope="col">活動</th><th scope="col">學習表現</th><th scope="col">評量工具</th><th scope="col">具體評量方式</th></tr></thead>
+      <tbody>${C.assessment.map(a => `<tr><th scope="row">${esc(a.lesson)}</th><td>${a.perf.map(c => `<b class="code">${esc(c)}</b>`).join("")}</td><td class="tool">${esc(a.tool)}</td><td>${esc(a.basis)}</td></tr>`).join("")}</tbody>
+    </table>`, deco("c-br"));
 }
 
-/* ---------- 9 教學附件 ---------- */
-function s9() {
+/* ---------- 教學附件 ---------- */
+function s10() {
   const r = C.resources;
-  return section("s9", 9, `${head("s9", 9)}
+  return section("s10", `${head("s10")}
     <div class="att">
-      <article class="card"><span class="tag">PDF・${r.planPages} 頁</span><h3>完整教案</h3>
-        <p>雙向細目、教案概述、評量方式、課程設計架構圖、五個活動的步驟與附錄學習單。</p>
-        <div class="acts"><a class="btn main" href="${esc(r.planPdf)}" download="火箭懸浮球_完整教案.pdf">下載 PDF</a><button class="btn" type="button" data-view="1">全螢幕預覽</button></div></article>
+      <div class="box fill plan"><b>完整教案</b><span>PDF・${r.planPages} 頁</span>
+        <div class="acts"><a class="btn inv" href="${esc(r.planPdf)}" download="火箭懸浮球_完整教案.pdf">下載</a><button class="btn inv line" type="button" data-view="1">預覽</button></div></div>
+      ${r.worksheets.map(w => `<div class="box"><span class="k">${esc(w.lesson)}</span><b>${esc(w.title)}</b>
+        <div class="acts"><a class="btn main" href="${esc(w.file)}" download="${esc(w.lesson + "_" + w.title)}.pdf">下載</a><button class="btn" type="button" data-view="${w.page}">預覽</button></div></div>`).join("")}
     </div>
-    <h3 class="tbl-h ws-h">學習單<small>${r.worksheets.length} 份，取自教案附錄。${esc(r.worksheetNote)}</small></h3>
-    <div class="ws">${r.worksheets.map(w => `<article class="card"><span class="tag">${esc(w.lesson)}・${w.pages} 頁</span>
-      <h3>${esc(w.title)}</h3><p>${esc(w.sub)}</p>
-      <div class="acts"><a class="btn main" href="${esc(w.file)}" download="${esc(w.lesson + "_" + w.title)}.pdf">下載</a><button class="btn" type="button" data-view="${w.page}">預覽</button></div></article>`).join("")}</div>
-    <div class="refs"><h3 class="tbl-h">參考資料</h3><ol>${r.references.map((x, i) => `<li>${N(String(i + 1).padStart(2, "0"))}<span>${esc(x)}</span></li>`).join("")}</ol></div>`);
+    <p class="note center">${esc(r.worksheetNote)}</p>
+    <ol class="refs">${r.references.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`, deco("a-tl"));
 }
 
 /* ---------- 導覽與頁尾 ---------- */
 $("#top").innerHTML = `<div class="in"><a class="brand" href="#s1">${esc(C.meta.title)}</a>
-  <nav class="nav" aria-label="章節">${C.nav.map((n, i) => `<a href="#${n[0]}" data-sec="${n[0]}">${N(i + 1)}${esc(n[1])}</a>`).join("")}</nav></div>`;
-$("#main").innerHTML = [s1, s2, s3, s4, s5, s6, s7, s8, s9].map(f => f()).join("");
+  <nav class="nav" aria-label="章節">${C.nav.map(n => `<a href="#${n[0]}" data-sec="${n[0]}">${esc(n[1])}</a>`).join("")}</nav></div>`;
+$("#main").innerHTML = [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10].map(f => f()).join("");
 $("#foot").innerHTML = `<div class="in">
-  <div><p class="use">${esc(C.meta.footerNote)}</p><p class="ttl">${esc(C.meta.title)}：${esc(C.meta.subtitle)}｜${esc(C.meta.group)} ${esc(C.meta.kind)}</p></div>
-  <a class="btn" href="#s1">回到頂端 ↑</a>
-  <p class="mem"><b>組員</b>${C.meta.members.map(m => `<span>${esc(m)}</span>`).join("")}</p></div>`;
+  <p class="use">${esc(C.meta.footerNote)}</p>
+  <p class="mem"><b>組員</b>${C.meta.members.map(m => `<span>${esc(m)}</span>`).join("")}</p>
+  <a class="btn" href="#s1">回到頂端 ↑</a></div>`;
 
 /* 目前章節 */
 const links = [...document.querySelectorAll(".nav a")];
@@ -261,7 +232,6 @@ document.addEventListener("click", e => {
   else if (t.dataset.act === "simreset") { try { frame.contentDocument.getElementById("resetAll").click(); } catch (err) { frame.src = frame.src; } }
 });
 viewer.addEventListener("click", e => { if (e.target === viewer) viewer.close(); });
-
 
 /* 字型載入後版面會變高：帶 #章節 開啟時重新對齊 */
 if (location.hash.length > 1) {

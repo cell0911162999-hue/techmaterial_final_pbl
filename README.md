@@ -40,12 +40,12 @@
 
 ```
 .
-├── index.html            # 單頁說課網站（9 個章節＋頁尾）
-├── resources.html        # 舊網址，自動轉到 index.html#s9
+├── index.html            # 單頁說課網站（封面＋9 個章節＋頁尾）
+├── resources.html        # 舊網址，自動轉到 index.html#s10
 ├── css/site.css          # 設計 token、版面（字級隨螢幕等比例，1rem = 15–18px）
 ├── js/content.js         # 所有網站文字的單一來源（改文字只改這裡）
 ├── js/app.js             # 產生章節、導覽、教學活動分頁、模擬器控制、教案預覽
-├── fonts/*.woff2         # 本機託管的子集字型（Noto Sans TC、Noto Serif TC、Fraunces，OFL）
+├── fonts/*.woff2         # 本機託管的子集字型（Noto Sans TC，OFL）
 ├── tools/subset-fonts.py # 產生子集字型
 ├── docs/                 # 規範、分析、分鏡與改版提案
 ├── files/                # 完整教案 PDF、頁面預覽圖、worksheets/（4 份學習單，取自教案附錄）
@@ -61,7 +61,9 @@
 python3 -m http.server 8000
 ```
 
-**章節**：1 課程定位｜2 課程架構｜3 教學理念｜4 先備與新概念｜5 學習目標｜6 教學活動｜7 實驗室｜8 評量方式｜9 教學附件；頁尾註明「科技領域教學演示專用」與組員名單。可用 `index.html#s1`～`#s9` 直接開到章節。
+**章節**：封面｜教案概述｜重要教學策略｜課程設計架構圖｜先備知識與新概念｜雙向細目表｜教學活動｜懸浮球實驗室｜評量方式｜教學附件；頁尾註明「科技領域教學演示專用」與組員名單。可用 `index.html#s1`～`#s10` 直接開到章節。
+
+**視覺**：白色方格紙底、藍框淺藍方塊（每頁一個實心藍塊重點）、置中藍色標題、角落黑色手繪線條、封面紅紫漸層標題。
 
 **字級**：隨螢幕等比例縮放（1rem = 15–18px），1280×720 到 1920×1080 每個章節都在一個畫面內完整呈現，教學活動五個分頁亦同。
 
@@ -71,7 +73,7 @@ python3 -m http.server 8000
 python3 tools/subset-fonts.py <放 Google Fonts 原始字型檔的資料夾>
 ```
 
-原始字型檔（`NotoSansTC[wght].ttf`、`NotoSerifTC[wght].ttf`、`Fraunces[SOFT,WONK,opsz,wght].ttf`、`Fraunces-Italic[SOFT,WONK,opsz,wght].ttf`）可從 github.com/google/fonts 的 `ofl/` 取得；需要 `pip install fonttools brotli`。
+原始字型檔（`NotoSansTC[wght].ttf`）可從 github.com/google/fonts 的 `ofl/` 取得；需要 `pip install fonttools brotli`。
 
 ## 部署設定
 
