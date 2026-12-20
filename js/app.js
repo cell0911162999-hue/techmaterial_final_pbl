@@ -1,60 +1,36 @@
-/* 說課網站主程式：畫面渲染、導覽、字級與模式切換、補充層、模擬器控制。
-   內容一律來自 js/content.js。 */
+/* 單頁說課網站：依 js/content.js 產生九個章節、上方導覽、教學活動分頁、模擬器控制與教案預覽。 */
 {
 const C = window.CONTENT;
-const $ = (s, r = document) => r.querySelector(s);
+const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const store = {
-  get(k, d) { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-};
-const isDeck = !!$("#deck");
-const partName = id => C.parts.find(p => p.id === id).name;
-
-/* ---------- 字級（一般 100%／說課 125%／大型投影 150%） ---------- */
-const SCALES = [["1", "一般"], ["1.25", "說課"], ["1.5", "投影"]];
-let scale = store.get("etf-scale", "1.25");
-if (!SCALES.some(s => s[0] === scale)) scale = "1.25";
-function applyScale(v) {
-  scale = v; store.set("etf-scale", v);
-  document.documentElement.style.setProperty("--scale", v);
-  document.querySelectorAll("[data-scale]").forEach(b => b.setAttribute("aria-pressed", b.dataset.scale === v));
-  /* Chromium 不會在根字級改變時重新評估以 rem 為單位的容器查詢：暫時取消容器再恢復，強制重排 */
-  const cs = document.querySelectorAll(".app,.slide,.tl");
-  cs.forEach(c => c.style.containerType = "normal");
-  void document.body.offsetWidth;
-  cs.forEach(c => c.style.containerType = "");
-  syncSimScale();
-}
-function syncSimScale() {
-  const f = $("#simframe");
-  try { f && f.contentDocument && f.contentDocument.documentElement.style.setProperty("--ss", scale); } catch (e) {}
-}
-const scaleCtl = `<span class="lbl" id="scale-l">字級</span><span class="seg" role="group" aria-labelledby="scale-l">${SCALES.map(s => `<button type="button" data-scale="${s[0]}" aria-pressed="false" title="${Math.round(s[0] * 100)}%">${s[1]}</button>`).join("")}</span>`;
-
-/* ---------- 上方導覽 ---------- */
-function topNav(active) {
-  const first = id => C.slides.findIndex(s => s.part === id);
-  return `<a class="brand" href="index.html#s1">${esc(C.meta.title)}</a>
-  <nav class="parts" aria-label="說課章節">${C.parts.map((p, i) => `<a href="index.html#${C.slides[first(p.id)].id}" data-part="${p.id}"${active === p.id ? ' aria-current="true"' : ""}><small>${String(i + 1).padStart(2, "0")}</small><span class="long">${esc(p.name)}</span><span class="short" aria-hidden="true">${esc(p.short)}</span></a>`).join("")}</nav>
-  <a class="sub" href="resources.html"${active === "res" ? ' aria-current="page"' : ""}>教案與教材</a>`;
-}
+const N = n => `<span class="num">${n}</span>`;
+const CN = ["一", "二", "三", "四", "五"];
+const SIM_SCALE = "1.25";
 
 /* ---------- 圖 ---------- */
 const SVG = {
-  cover: `<svg viewBox="0 0 300 380" role="img" aria-label="火箭懸浮球吹出向上的氣流，球懸浮在氣流中">
-    <defs><marker id="ca" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F64AD"/></marker></defs>
-    <ellipse cx="150" cy="356" rx="110" ry="10" fill="#E2D6C2"/>
-    <path d="M150 238 C150 200 140 170 142 150 C146 120 120 108 122 70 L124 30" stroke="#2F64AD" stroke-width="4" fill="none" marker-end="url(#ca)" opacity=".85"/>
-    <path d="M150 238 C150 200 160 170 158 150 C154 120 180 108 178 70 L176 30" stroke="#2F64AD" stroke-width="4" fill="none" marker-end="url(#ca)" opacity=".85"/>
-    <path d="M136 238 C130 200 112 180 104 140 L98 70" stroke="#2F64AD" stroke-width="3" fill="none" marker-end="url(#ca)" opacity=".4"/>
-    <path d="M164 238 C170 200 188 180 196 140 L202 70" stroke="#2F64AD" stroke-width="3" fill="none" marker-end="url(#ca)" opacity=".4"/>
-    <circle cx="150" cy="132" r="30" fill="#F4E5BE" stroke="#8E5530" stroke-width="2.5"/>
-    <path d="M110 350 L118 300 L92 350Z M190 350 L182 300 L208 350Z" fill="#C98459"/>
-    <rect x="112" y="244" width="76" height="106" rx="14" fill="#83A69D"/>
-    <rect x="134" y="234" width="32" height="14" rx="5" fill="#466A61"/>
-    <circle cx="150" cy="290" r="16" fill="#FAF6ED"/><circle cx="150" cy="290" r="10" fill="#C9DCD6"/>
+  /* 主視覺：火箭懸浮球的氣流包住球 */
+  hero: `<svg viewBox="0 0 520 640" role="img" aria-label="火箭懸浮球的出風口吹出向上的氣流，氣流貼著球面繞過去，把球留在氣流中">
+    <defs><marker id="ha" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#2F64AD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="hs" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#83A69D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+    <circle cx="260" cy="250" r="214" fill="#F4E5BE"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M218 468 C196 380 124 312 122 236 C120 156 160 96 140 22" stroke="#83A69D" stroke-width="3" marker-end="url(#hs)"/>
+      <path d="M302 468 C324 380 396 312 398 236 C400 156 360 96 380 22" stroke="#83A69D" stroke-width="3" marker-end="url(#hs)"/>
+      <path d="M232 468 C222 384 168 324 166 250 C164 168 206 112 196 34" stroke="#2F64AD" stroke-width="4" opacity=".55" marker-end="url(#ha)"/>
+      <path d="M288 468 C298 384 352 324 354 250 C356 168 314 112 324 34" stroke="#2F64AD" stroke-width="4" opacity=".55" marker-end="url(#ha)"/>
+      <path d="M246 468 C246 390 196 336 194 250 C192 176 230 128 228 50" stroke="#2F64AD" stroke-width="5" marker-end="url(#ha)"/>
+      <path d="M274 468 C274 390 324 336 326 250 C328 176 290 128 292 50" stroke="#2F64AD" stroke-width="5" marker-end="url(#ha)"/>
+    </g>
+    <circle cx="260" cy="250" r="62" fill="#FFFDF8" stroke="#8E5530" stroke-width="5"/>
+    <circle cx="240" cy="228" r="14" fill="#F4E5BE"/>
+    <path d="M196 600 L210 500 Q260 470 310 500 L324 600 Z" fill="#C98459"/>
+    <rect x="236" y="466" width="48" height="22" rx="5" fill="#466A61"/>
+    <circle cx="260" cy="540" r="16" fill="#FFFDF8" stroke="#8E5530" stroke-width="4"/>
+    <path d="M196 600 L168 620 L170 576 Z M324 600 L352 620 L350 576 Z" fill="#466A61"/>
+    <path d="M120 624 H400" stroke="#C98459" stroke-width="4" stroke-linecap="round"/>
   </svg>`,
+  /* 新概念圖：球偏到氣流右側時被推回中央 */
   concept: `<svg viewBox="20 20 300 285" role="img" aria-label="球偏到向上氣流的右側，氣流貼著球的左側繞過，靠中央一側流速快、壓力小，紅色箭頭表示球被推回氣流中央">
     <defs><marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F64AD"/></marker>
     <marker id="mr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B23A2E"/></marker></defs>
@@ -69,215 +45,261 @@ const SVG = {
     <text x="148" y="104" text-anchor="end" font-size="15" fill="#2F64AD" font-weight="700">流速快、壓力小</text>
     <text x="140" y="190" text-anchor="end" font-size="15" fill="#B23A2E" font-weight="700">球被推回中央</text>
   </svg>`,
-  ball: `<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="52" y="64" width="16" height="14" rx="2" fill="#466A61"/><path d="M60 62V12" stroke="#2F64AD" stroke-width="3"/><circle cx="64" cy="30" r="11" fill="#F4E5BE" stroke="#8E5530" stroke-width="1.5"/><path d="M50 30h-14" stroke="#B23A2E" stroke-width="3"/></svg>`,
-  cup: `<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M44 30 L50 76 H70 L76 30" fill="none" stroke="#8E5530" stroke-width="2.5"/><circle cx="60" cy="42" r="7" fill="#fff" stroke="#38352E" stroke-width="1.5"/><path d="M14 24 H100" stroke="#2F64AD" stroke-width="3"/><path d="M60 33 V10" stroke="#B23A2E" stroke-width="3"/></svg>`,
-  wing: `<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 30 C30 12 80 12 110 30 Z" fill="#F4E5BE" stroke="#8E5530" stroke-width="1.5"/><path d="M60 22 V2" stroke="#B23A2E" stroke-width="3"/><path d="M10 56 H110 C80 74 30 74 10 56Z" fill="#E4ECE9" stroke="#466A61" stroke-width="1.5"/><path d="M60 66 V80" stroke="#B23A2E" stroke-width="3"/></svg>`
+  /* 章節分隔：三條流線 */
+  flow: (i) => `<svg class="flowline" viewBox="0 0 1200 48" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke">
+    <path d="M0 ${24 + (i % 2 ? -6 : 6)} C 300 ${i % 2 ? 4 : 44}, 600 ${i % 2 ? 44 : 4}, 900 24 S 1150 ${i % 2 ? 10 : 38}, 1200 24" stroke="#83A69D" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+    <path d="M0 30 C 320 ${i % 2 ? 12 : 48}, 640 ${i % 2 ? 48 : 10}, 940 30 S 1160 ${i % 2 ? 18 : 42}, 1200 30" stroke="#C98459" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+    <path d="M0 18 C 280 ${i % 2 ? 0 : 36}, 560 ${i % 2 ? 36 : 0}, 860 18 S 1140 ${i % 2 ? 4 : 30}, 1200 18" stroke="#2F64AD" stroke-width="2" opacity=".45" vector-effect="non-scaling-stroke"/></g></svg>`
 };
 
-/* ---------- 各類畫面 ---------- */
-const M = C.meta;
-const R = {
-  cover: () => `<div class="cover"><div>
-      <h1>${esc(M.title)}</h1><p class="st">${esc(M.subtitle)}</p>
-      <div class="cq"><small>核心問題</small>${esc(M.coreQuestion)}</div>
-      <ul class="facts">${M.facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
-      <p class="team">${esc(M.course)}｜${esc(M.group)}　${M.members.map(esc).join("・")}</p>
-    </div><div class="pic">${SVG.cover}</div></div>`,
-  bridge: s => `<h2>${esc(s.title)}</h2>
-    <div class="bridge">
-      <div class="col k"><h3>學生已經會</h3><ul>${C.prior.known.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
-      <div class="arr" aria-hidden="true">→</div>
-      <div class="col m"><small>舊解釋</small>「${esc(C.prior.oldExplanation)}」</div>
-      <div class="arr" aria-hidden="true">→</div>
-      <div class="col x"><h3>解釋不了的現象</h3><ul>${C.prior.puzzles.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+/* ---------- 共用片段 ---------- */
+const head = (id, n) => {
+  const s = C.sections[id];
+  return `<div class="hd"><span class="n">${n}</span><div><span class="k">${esc(C.nav[n - 1][1])}</span><h2>${esc(s.title)}</h2></div>${s.lead ? `<p>${esc(s.lead)}</p>` : ""}</div>`;
+};
+const codeList = (codes, withText = true) => `<ul class="codes">${codes.map(c => `<li><b>${esc(c)}</b>${withText && C.codes[c] ? `<span>${esc(C.codes[c])}</span>` : ""}</li>`).join("")}</ul>`;
+const section = (id, n, body, wheat) => `${n > 1 ? SVG.flow(n) : ""}<section class="sec${wheat ? " w" : ""}" id="${id}" aria-labelledby="${id}-h"><div class="wrap">${body.replace('<h2>', `<h2 id="${id}-h">`)}</div></section>`;
+
+/* ---------- 1 課程定位 ---------- */
+function s1() {
+  const m = C.meta;
+  return `<section class="sec hero" id="s1" aria-labelledby="s1-h"><div class="wrap"><div class="g">
+    <div>
+      <p class="eyebrow"><span>${esc(m.group)}・${esc(m.kind)}</span><span>${N("1")} 課程定位</span></p>
+      <h1 id="s1-h">${esc(m.title)}</h1>
+      <p class="sub">${esc(m.subtitle)}</p>
+      <div class="cq"><span class="lbl">核心問題</span><b>${esc(m.coreQuestion)}</b></div>
+      <p class="sum">${esc(m.summary)}</p>
+      <div class="acts"><a class="btn main" href="#s2">看五節課的探究路徑 ↓</a><a class="btn" href="#s7">直接開懸浮球實驗室</a></div>
+      <dl class="facts">${m.facts.map(f => `<div><dt>${esc(f[0])}</dt><dd><b>${esc(f[1])}</b><span>${esc(f[2])}</span></dd></div>`).join("")}</dl>
+      <p class="team">教學設計　<b>${m.members.map(esc).join("、")}</b></p>
     </div>
-    <p class="note">${esc(C.prior.source)}　<button class="btn more" type="button" data-open="prior">先備知識完整版</button></p>`,
-  concept: s => `<h2>${esc(s.title)}</h2>
-    <div class="concept"><figure class="fig">${SVG.concept}<figcaption class="note"><span class="k-flow">藍色</span>＝氣流方向　<span class="k-push">紅色</span>＝壓力推擠方向</figcaption></figure>
-      <div class="con">${C.concepts.map(c => `<div><h3>${esc(c.name)}</h3><p>${esc(c.text)}</p></div>`).join("")}
-      <p class="note">${esc(C.conceptNote)}</p></div></div>`,
-  journey: s => `<div class="hrow"><h2>${esc(s.title)}</h2>
-    <p class="poe">POE 探究：第一節預測、第二節觀察與解釋｜點選任一節看細節</p></div>
-    <div class="tl">${C.lessons.map((l, i) => `<button type="button" class="row${l.sim ? " sim" : ""}" data-lesson="${i}">
-      <span class="n">${i + 1}</span><em>${esc(l.stage)}</em><b>${esc(l.name)}</b>
-      <span class="tk">${esc(l.task)}</span><span class="ev">${esc(l.evidence)}</span></button>`).join("")}</div>`,
-  sim: () => `<div class="simhd"><h2>${esc(C.sim.name)}｜${esc(C.sim.lesson)}</h2><p class="simq">${esc(C.sim.question)}</p></div>
-    <div class="simwrap" id="simwrap">
-      <iframe id="simframe" title="${esc(C.sim.name)}模擬器" loading="lazy" src="${esc(C.sim.src)}?scale=${esc(scale)}"></iframe>
-      <div class="tools"><span class="purpose">${esc(C.sim.purpose)}</span>
-        <button class="btn" type="button" id="simfs">⛶ 全螢幕</button>
-        <button class="btn" type="button" id="simreset">↺ 重新設定</button>
-        <button class="btn" type="button" id="simback">← 返回說課位置</button>
-        <a class="btn" href="${esc(C.sim.src)}" target="_blank" rel="noopener">↗ 另開新頁</a></div>
-    </div>`,
-  apply: s => `<h2>${esc(s.title)}</h2>
-    <div class="apps">${C.applications.map(a => `<div>${SVG[a.icon]}<p>${esc(a.text)}</p><em>${esc(a.lesson)}</em></div>`).join("")}</div>
-    <p class="note">${esc(C.lifeExamples)}</p>
-    <div class="ans"><small>回到核心問題</small>${esc(C.closing)}</div>`
-};
+    <div class="pic">${SVG.hero}</div>
+  </div></div></section>`;
+}
 
-/* ---------- 補充層對話框 ---------- */
-function lessonDialog(i) {
-  const l = C.lessons[i];
-  return `<header><h2><small>第 ${i + 1} 節｜${esc(l.stage)}</small>${esc(l.name)}</h2><button class="btn" type="button" data-close>關閉</button></header>
-  <div class="body">
-    <p class="dq">${esc(l.question)}</p>
-    <ol class="flow">${l.flow.map(f => `<li>${esc(f)}</li>`).join("")}</ol>
-    <dl class="kv">
-      ${l.findings ? `<dt>全班歸納</dt><dd>${l.findings.map(esc).join("・")}</dd>` : ""}
-      ${l.misconception ? `<dt>常見迷思</dt><dd>${esc(l.misconception)}</dd>` : ""}
-      <dt>工具與策略</dt><dd>${esc(l.tools)}</dd>
-      <dt>預期能力</dt><dd>${esc(l.ability)}</dd>
-      <dt>學習證據</dt><dd>${esc(l.evidence)}</dd>
-    </dl>
-    <details><summary>本節學習目標</summary><ol>${l.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ol></details>
-    ${l.sim ? `<button class="btn main" type="button" data-gosim>開啟懸浮球實驗室 →</button>` : ""}
+/* ---------- 2 課程架構 ---------- */
+function s2() {
+  const st = C.structure;
+  return section("s2", 2, `${head("s2", 2)}
+    <div class="stats">
+      <div>${N("5")}<span class="u">節課</span><span class="x">每節 40 分鐘</span></div>
+      <div>${N("200")}<span class="u">分鐘</span><span class="x">國小六年級下學期</span></div>
+      <div>${N("3")}<span class="u">個階段</span><span class="x">POE 探究 → 驗證與應用 → 反思與遷移</span></div>
+    </div>
+    <div class="path">
+      <div class="poeband"><span>POE 探究 <i class="it">Predict · Observe · Explain</i></span></div><div class="gap"></div>
+      ${st.map(s => `<article class="step${s.sim ? " sim" : ""}">
+        <div class="top2">${N(s.n)}<span class="wk">第${CN[s.n - 1]}節</span></div>
+        <h3>${esc(s.name)}</h3>
+        <span class="chip ${s.poe ? "s" : "c"} stage">${esc(s.stage)}</span>
+        ${s.en ? `<span class="en it">${esc(s.en)}</span>` : ""}
+        ${s.sim ? `<a href="#s7">使用懸浮球實驗室 →</a>` : ""}
+        <p class="ev"><b>形成性評量</b>${esc(s.eval)}</p>
+      </article>`).join("")}
+    </div>`, true);
+}
+
+/* ---------- 3 教學理念 ---------- */
+function s3() {
+  const roman = ["i", "ii", "iii"];
+  return section("s3", 3, `${head("s3", 3)}
+    <div class="ideas">${C.ideas.map((d, i) => `<article class="idea"><span class="num">${roman[i]}</span><h3>${esc(d.h)}</h3><p>${esc(d.p)}</p></article>`).join("")}</div>
+    <p class="poe-line it">Predict · Observe · Explain <small>預測 → 觀察 → 解釋，教案的探究流程</small></p>
+    <div class="two">
+      <div class="card"><h3>總綱核心素養</h3><ul class="comp">${C.competencies.map(c => `<li>${N(c[0])}<b>${esc(c[1])}</b><span>${esc(c[2])}</span></li>`).join("")}</ul></div>
+      <div class="stack">
+        <div class="card"><h3>跨領域統整</h3><p>${esc(C.crossDomain)}</p></div>
+        <div class="card"><h3>教學設備</h3><div class="chips">${C.equipment.map(e => `<span class="chip">${esc(e)}</span>`).join("")}</div></div>
+      </div>
+    </div>`);
+}
+
+/* ---------- 4 先備知識與新概念 ---------- */
+function s4() {
+  const p = C.prior;
+  return section("s4", 4, `${head("s4", 4)}
+    <div class="bridge">
+      <div class="card k"><h3>學生已經會</h3><ul>${p.known.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="old"><span class="lbl">舊解釋</span><b>「${esc(p.oldExplanation)}」</b></div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="card x"><h3>解釋不了的現象</h3><ul>${p.puzzles.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>
+    </div>
+    <div class="concept">
+      <figure>${SVG.concept}<figcaption class="note"><span class="k-flow">藍色</span>＝氣流方向　<span class="k-push">紅色</span>＝壓力推擠方向</figcaption></figure>
+      <div class="con">${C.concepts.map(c => `<div><h3>${esc(c.name)}<span class="it">${esc(c.en)}</span></h3><p>${esc(c.text)}</p></div>`).join("")}
+        <p class="note">${esc(C.conceptNote)}</p></div>
+    </div>
+    <details class="more"><summary>先備知識完整版（教案原文整理）</summary>
+      <div class="full">${p.full.map(g => `<div><h4>${esc(g.h)}</h4><ul>${g.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("")}</div>
+    </details>`, true);
+}
+
+/* ---------- 5 學習目標 ---------- */
+function s5() {
+  const mx = C.matrix, short = c => (C.codes[c] || "").replace(/。$/, "");
+  const rowText = r => r.split("、").map(x => x.startsWith("pa") ? "自 " + x : x).map(short).filter(Boolean)[0] || "";
+  return section("s5", 5, `${head("s5", 5)}
+    <div class="goals">${C.goals.map((g, i) => `<article class="goal"><span class="num">${i + 1}<small>目標</small></span><p>${esc(g)}</p><span class="note">活動${CN[i]}</span></article>`).join("")}</div>
+    <h3 class="tbl-h">雙向細目表<small>欄＝學習內容，列＝學習表現；交會處為對應的單元學習目標</small></h3>
+    <div class="scroll"><table class="mx">
+      <thead><tr><th scope="col">學習表現 ＼ 學習內容</th>${mx.cols.map(c => `<th scope="col"><b>${esc(c)}</b><span>${esc(short(c))}</span></th>`).join("")}</tr></thead>
+      <tbody>${mx.rows.map(r => `<tr><th scope="row"><b>${esc(r[0])}</b><span>${esc(rowText(r[0]))}</span></th>${r[1].map(v => v ? `<td class="on"><b>${v}</b><span>目標 ${v}・活動${CN[v - 1]}</span></td>` : `<td class="off"><span class="note">—</span></td>`).join("")}</tr>`).join("")}</tbody>
+    </table></div>
+    <div class="focus"><h3 class="tbl-h">學習重點</h3>${C.focus.map(f => `<div class="row"><b>${esc(f.domain)}</b>
+      <div><h4>學習內容</h4>${codeList(f.content)}</div>
+      <div><h4>學習表現</h4>${codeList(f.perf)}</div></div>`).join("")}</div>`);
+}
+
+/* ---------- 6 教學活動 ---------- */
+function lessonPanel(l, i) {
+  const total = l.steps.reduce((a, s) => a + s.min, 0);
+  return `<div class="panel" role="tabpanel" id="lp${i}" aria-labelledby="lt${i}"${i ? " hidden" : ""}>
+    <div class="ph">
+      <div>
+        <div class="meta"><span class="chip c">第${CN[i]}節・活動${CN[i]}</span><span class="chip ${i < 2 ? "s" : ""}">${esc(l.stage)}</span></div>
+        <h3>${esc(l.name)}</h3><p class="sub">${esc(l.sub)}</p>
+        <p class="brief">${esc(l.brief)}</p>
+      </div>
+      <div class="time"><span class="lbl">時間分配</span><div class="big">${N(total)}<b>分鐘</b></div>
+        <div class="bar" role="img" aria-label="${l.steps.map(s => `${s.phase} ${s.min} 分鐘`).join("、")}">${l.steps.map((s, k) => `<i class="c${k}" style="flex:${s.min}"></i>`).join("")}</div>
+        <ul class="legend">${l.steps.map((s, k) => `<li><i class="c${k}"></i><span>${esc(s.phase)}</span>${N(s.min + "′")}</li>`).join("")}</ul>
+      </div>
+    </div>
+    <div class="pg">
+      <div><span class="lbl">學習表現</span>${codeList(l.perf, false)}<span class="lbl">學習內容</span>${codeList(l.content, false)}</div>
+      <div><span class="lbl">活動學習目標</span><ol class="ol">${l.goals.map((g, k) => `<li>${N(k + 1)}<span>${esc(g)}</span></li>`).join("")}</ol></div>
+    </div>
+    <div class="steps">
+      <div>${l.steps.map((s, k) => `<div class="st"><div class="m">${N(String(k + 1).padStart(2, "0"))}<span class="c${k}">${s.min} 分鐘</span></div>
+        <div><h4>${esc(s.name)}<small>【${esc(s.phase)}】</small></h4><ul>${s.items.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></div>`).join("")}</div>
+      <div class="aside">
+        <div class="box q"><h4>關鍵提問</h4><ul>${l.questions.map(q => `<li>${esc(q)}</li>`).join("")}</ul></div>
+        <div class="box"><h4>評量方式</h4><ul class="ev">${l.assess.map(a => `<li><b>${esc(a[0])}</b><span>${esc(a[1])}</span></li>`).join("")}</ul></div>
+        <div class="box"><h4>教學設備</h4><div class="chips">${l.tools.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div></div>
+        ${l.sim ? `<a class="btn main" href="#s7">開啟懸浮球實驗室 ↓</a>` : ""}
+      </div>
+    </div>
   </div>`;
 }
-function priorDialog() {
-  return `<header><h2><small>補充層</small>先備知識完整版</h2><button class="btn" type="button" data-close>關閉</button></header>
-  <div class="body">${C.prior.full.map(g => `<section><h3>${esc(g.h)}</h3><ul>${g.items.map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>`).join("")}</div>`;
+function s6() {
+  return section("s6", 6, `${head("s6", 6)}
+    <div class="tabs" role="tablist" aria-label="選擇節次">${C.lessons.map((l, i) => `<button class="tab" role="tab" id="lt${i}" aria-controls="lp${i}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}" data-tab="${i}">${N(i + 1)}<b>${esc(l.name)}</b><span>${esc(l.stage)}</span></button>`).join("")}</div>
+    ${C.lessons.map(lessonPanel).join("")}`, true);
 }
 
-/* ---------- 共用：上方導覽與字級 ---------- */
-$("#top").innerHTML = topNav(isDeck ? null : "res");
+/* ---------- 7 實驗室 ---------- */
+function s7() {
+  const s = C.sim;
+  return section("s7", 7, `${head("s7", 7)}
+    <p class="simq"><small>第三節關鍵提問</small>${esc(s.question)}</p>
+    <div class="simbar"><div class="chips"><span class="lbl" style="margin:0 .4rem 0 0">可以改變的變因</span>${s.vars.map(v => `<span class="chip">${esc(v)}</span>`).join("")}</div>
+      <button class="btn" type="button" data-act="simfs">⛶ 全螢幕</button>
+      <button class="btn" type="button" data-act="simreset">↺ 重新設定</button>
+      <a class="btn" href="${esc(s.src)}?scale=${SIM_SCALE}" target="_blank" rel="noopener">↗ 另開新頁</a></div>
+    <div class="simwrap" id="simwrap">
+      <div class="fsx"><button class="btn" type="button" data-act="simreset">↺ 重新設定</button><button class="btn main" type="button" data-act="simfs">結束全螢幕</button></div>
+      <iframe id="simframe" title="${esc(s.name)}模擬器" loading="lazy" src="${esc(s.src)}?scale=${SIM_SCALE}"></iframe>
+    </div>`);
+}
 
-if (isDeck) {
-  const deck = $("#deck"), app = $("#app");
-  const S = C.slides;
-  deck.innerHTML = S.map((s, i) => `<section class="slide${s.type === "sim" ? " simslide" : ""}" id="${s.id}" aria-roledescription="說課畫面" aria-label="${i + 1} / ${S.length}">${R[s.type](s)}</section>`).join("");
-  $("#bottom").innerHTML = `${scaleCtl}
-    <span class="lbl" id="mode-l">模式</span><span class="seg" role="group" aria-labelledby="mode-l"><button type="button" data-mode="present" aria-pressed="false">說課</button><button type="button" data-mode="browse" aria-pressed="false">瀏覽</button></span>
-    <button class="btn" type="button" id="fs" title="全螢幕（F）" aria-label="全螢幕">⛶<span class="t"> 全螢幕</span></button>
-    <span class="spacer"></span>
-    <span class="progress" aria-live="polite"><span id="where"></span><span class="pips" id="pips"></span></span>
-    <button class="btn" type="button" id="prev" aria-label="上一個畫面">←</button>
-    <button class="btn main" type="button" id="next" aria-label="下一個畫面">→</button>`;
+/* ---------- 8 評量方式 ---------- */
+function s8() {
+  return section("s8", 8, `${head("s8", 8)}
+    <div class="rub">
+      <div class="row hdr" aria-hidden="true"><span>項次</span><span>以學習表現作為評量標準</span><span>評量工具</span><span>具體評量方式</span></div>
+      ${C.assessment.map((a, i) => `<article class="row">${N(i + 1)}
+        <div>${codeList(a.perf)}<p class="note">對應學習內容　<b>${esc(a.content)}</b></p></div>
+        <div class="tool"><b>${esc(a.tool)}</b><span>${esc(a.lesson)}</span></div>
+        <p>${esc(a.basis)}</p></article>`).join("")}
+    </div>`, true);
+}
 
-  app.insertAdjacentHTML("beforeend", `<button class="btn morehint" type="button" id="more" hidden title="本畫面下方還有內容（↓）">↓ 下方還有內容</button>`);
-  let cur = 0, returnTo = null, mode = store.get("etf-mode", "present");
-  const simIdx = S.findIndex(s => s.type === "sim");
-  const idxOf = id => S.findIndex(s => s.id === id);
-
-  function paint() {
-    const s = S[cur];
-    deck.querySelectorAll(".slide").forEach((el, i) => el.classList.toggle("on", i === cur));
-    $("#where").innerHTML = `<b>${esc(s.partLabel || partName(s.part))}</b> ${cur + 1} / ${S.length}`;
-    $("#pips").innerHTML = S.map((_, i) => `<i class="${i === cur ? "on" : ""}"></i>`).join("");
-    document.querySelectorAll(".parts a").forEach(a => a.toggleAttribute("aria-current", a.dataset.part === s.part && !s.partLabel));
-    $("#prev").disabled = cur === 0; $("#next").disabled = cur === S.length - 1;
-    $("#simback").textContent = returnTo != null && returnTo !== simIdx ? `← 返回說課位置（${returnTo + 1}）` : "← 返回五節課流程";
-  }
-  function show(i, opt = {}) {
-    i = Math.max(0, Math.min(S.length - 1, i));
-    if (i === simIdx && cur !== simIdx && !opt.back) returnTo = cur;
-    cur = i; paint();
-    if (location.hash !== "#" + S[i].id) history.replaceState(null, "", "#" + S[i].id);
-    if (mode === "browse" && !opt.fromScroll) $("#" + S[i].id).scrollIntoView({ block: "start" });
-    else if (mode === "present") deck.scrollTop = 0;
-    checkMore();
-  }
-  /* 說課模式：畫面內容超出時提示可往下捲動（不縮小字級） */
-  function checkMore() {
-    const over = mode === "present" && deck.scrollHeight - deck.clientHeight - deck.scrollTop > 8;
-    const m = $("#more"); m.hidden = !over;
-    if (over) m.style.bottom = $("#bottom").offsetHeight + 12 + "px";
-  }
-  deck.addEventListener("scroll", checkMore, { passive: true });
-  addEventListener("resize", checkMore);
-  function setMode(m) {
-    mode = m; store.set("etf-mode", m);
-    app.classList.toggle("present", m === "present"); app.classList.toggle("browse", m === "browse");
-    document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m));
-    show(cur);
-  }
-
-  /* 瀏覽模式：捲動時更新進度 */
-  const seen = new IntersectionObserver(es => {
-    if (mode !== "browse") return;
-    const v = es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-    if (v) { cur = idxOf(v.target.id); paint(); history.replaceState(null, "", "#" + v.target.id); }
-  }, { root: deck, rootMargin: "0px 0px -60% 0px" });
-  deck.querySelectorAll(".slide").forEach(el => seen.observe(el));
-
-  /* 對話框 */
-  const dlg = $("#dlg");
-  function openDlg(html) { $("#dlgbody").innerHTML = html; dlg.showModal(); }
-  dlg.addEventListener("click", e => {
-    if (e.target === dlg || e.target.closest("[data-close]")) dlg.close();
-    if (e.target.closest("[data-gosim]")) { dlg.close(); show(simIdx); }
-  });
-
-  document.addEventListener("click", e => {
-    const t = e.target.closest("button,a"); if (!t) return;
-    if (t.dataset.scale) { applyScale(t.dataset.scale); syncSimScale(); checkMore(); }
-    else if (t.dataset.mode) setMode(t.dataset.mode);
-    else if (t.dataset.lesson) openDlg(lessonDialog(+t.dataset.lesson));
-    else if (t.dataset.open === "prior") openDlg(priorDialog());
-    else if (t.id === "prev") show(cur - 1);
-    else if (t.id === "next") show(cur + 1);
-    else if (t.id === "fs") toggleFs(document.documentElement);
-    else if (t.id === "more") deck.scrollBy({ top: deck.clientHeight * .6 });
-    else if (t.id === "simfs") toggleFs($("#simwrap"));
-    else if (t.id === "simreset") { try { $("#simframe").contentDocument.getElementById("resetAll").click(); } catch (err) { $("#simframe").src = $("#simframe").src; } }
-    else if (t.id === "simback") show(returnTo != null && returnTo !== simIdx ? returnTo : idxOf("s4"), { back: true });
-    else if (t.closest(".parts") && t.hash) { e.preventDefault(); show(idxOf(t.hash.slice(1))); }
-  });
-  function toggleFs(el) {
-    const p = document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen && el.requestFullscreen();
-    if (p && p.catch) p.catch(() => {});
-  }
-  document.addEventListener("keydown", e => {
-    if (dlg.open || e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input,textarea,select,[contenteditable]")) return;
-    const k = e.key;
-    if (k === "ArrowRight" || k === "PageDown") { e.preventDefault(); show(cur + 1); }
-    else if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); show(cur - 1); }
-    else if ((k === "ArrowDown" || k === "ArrowUp") && mode === "present") { e.preventDefault(); deck.scrollBy({ top: (k === "ArrowDown" ? 1 : -1) * deck.clientHeight * .6 }); }
-    else if (k === "Home") { e.preventDefault(); show(0); }
-    else if (k === "End") { e.preventDefault(); show(S.length - 1); }
-    else if (k === "f" || k === "F") toggleFs(document.documentElement);
-  });
-  addEventListener("hashchange", () => { const i = idxOf(location.hash.slice(1)); if (i >= 0 && i !== cur) show(i); });
-  $("#simframe").addEventListener("load", syncSimScale);
-
-  applyScale(scale);
-  cur = Math.max(0, idxOf(location.hash.slice(1)));
-  setMode(mode === "browse" ? "browse" : "present");
-} else {
-  /* ---------- 教案與教材頁 ---------- */
-  const X = C.resources;
-  const pages = Array.from({ length: X.planPages }, (_, i) => `files/plan/p-${String(i + 1).padStart(2, "0")}.jpg`);
-  $("#page").innerHTML = `
-  <section class="sec" id="plan"><h1>完整教案與教材</h1>
-    <p>說課只呈現重點，完整的教學設計、活動步驟與學習單都在教案文件中。</p>
-    <div class="files">
-      <div class="file"><b>完整教案</b><span class="note">PDF・${X.planPages} 頁・含附錄學習單</span>
-        <div class="acts"><a class="btn main" href="${X.planPdf}" download="風中不落的球_完整教案.pdf">下載 PDF</a><button class="btn" type="button" id="viewfs">全螢幕預覽</button></div></div>
-      <div class="file pending"><b>學習單（4 份）</b><span class="note">定稿檔案待提供。目前版本收錄在完整教案第 ${X.worksheetPages} 頁</span>
-        <div class="acts"><a class="btn" href="#p16">跳到教案附錄</a></div></div>
-      <div class="file"><b>互動模擬器</b><span class="note">${esc(C.sim.name)}・第三節使用・可下載 PDF 實驗紀錄單</span>
-        <div class="acts"><a class="btn" href="${esc(C.sim.src)}" target="_blank" rel="noopener">開啟模擬器 ↗</a></div></div>
+/* ---------- 9 教學附件 ---------- */
+function s9() {
+  const r = C.resources;
+  return section("s9", 9, `${head("s9", 9)}
+    <div class="att">
+      <article class="card"><span class="tag">PDF・${r.planPages} 頁</span><h3>完整教案</h3>
+        <p>雙向細目、教案概述、評量方式、課程設計架構圖、五個活動的步驟與附錄學習單。</p>
+        <div class="acts"><a class="btn main" href="${esc(r.planPdf)}" download="風中不落的球_完整教案.pdf">下載 PDF</a><button class="btn" type="button" data-view="1">全螢幕預覽</button></div></article>
+      <article class="card pend"><span class="tag">${r.worksheetCount} 份・定稿待提供</span><h3>學習單</h3>
+        <p>定稿檔案待提供。目前版本收錄在完整教案第 ${esc(r.worksheetPages)} 頁。</p>
+        <div class="acts"><button class="btn" type="button" data-view="16">看教案附錄</button></div></article>
     </div>
-    <div class="viewer" id="viewer" aria-label="完整教案逐頁預覽">${pages.map((p, i) => `<img id="p${i + 1}" src="${p}" loading="lazy" alt="完整教案第 ${i + 1} 頁" width="1240" height="1754">`).join("")}</div>
-  </section>
-  <section class="sec" id="curriculum"><h2>課綱對應（雙向細目）</h2>
-    <div class="tbl"><table><thead><tr><th>活動</th><th>學習表現</th><th>學習內容</th></tr></thead><tbody>
-    ${X.mapping.map(m => `<tr><td>${m[0]}</td><td>${m[1].map(c => `<b>${c}</b> ${esc(X.codes[c])}`).join("<br>")}</td><td>${m[2].map(c => `<b>${c}</b> ${esc(X.codes[c])}`).join("<br>")}</td></tr>`).join("")}
-    </tbody></table></div>
-    <h2>核心素養</h2>
-    <div class="tbl"><table><tbody>${X.competencies.map(c => `<tr><th scope="row">${esc(c[0])}</th><td>${esc(c[1])}</td></tr>`).join("")}</tbody></table></div>
-  </section>
-  <section class="sec" id="assessment"><h2>評量方式</h2>
-    <div class="tbl"><table><thead><tr><th>評量工具</th><th>具體評量方式</th></tr></thead><tbody>
-    ${X.assessment.map(a => `<tr><td>${esc(a[0])}</td><td>${esc(a[1])}</td></tr>`).join("")}</tbody></table></div>
-  </section>
-  <section class="sec" id="refs"><h2>參考資料</h2><ul class="refs">${X.references.map(r => `<li>${esc(r)}</li>`).join("")}</ul></section>`;
-  $("#bottom").innerHTML = `${scaleCtl}<span class="spacer"></span><a class="btn main" href="index.html#s1">回到說課 →</a>`;
-  document.addEventListener("click", e => {
-    const t = e.target.closest("button"); if (!t) return;
-    if (t.dataset.scale) applyScale(t.dataset.scale);
-    if (t.id === "viewfs") { const v = $("#viewer"), p = document.fullscreenElement ? document.exitFullscreen() : v.requestFullscreen && v.requestFullscreen(); if (p && p.catch) p.catch(() => {}); }
-  });
-  applyScale(scale);
+    <div class="refs"><h3 class="tbl-h">參考資料</h3><ol>${r.references.map((x, i) => `<li>${N(String(i + 1).padStart(2, "0"))}<span>${esc(x)}</span></li>`).join("")}</ol></div>`);
+}
+
+/* ---------- 導覽與頁尾 ---------- */
+$("#top").innerHTML = `<div class="in"><a class="brand" href="#s1">${esc(C.meta.title)}</a>
+  <nav class="nav" aria-label="章節">${C.nav.map((n, i) => `<a href="#${n[0]}" data-sec="${n[0]}">${N(i + 1)}${esc(n[1])}</a>`).join("")}</nav></div>`;
+$("#main").innerHTML = [s1, s2, s3, s4, s5, s6, s7, s8, s9].map(f => f()).join("");
+$("#foot").innerHTML = `<div class="in">
+  <div><p class="use">${esc(C.meta.footerNote)}</p><p class="ttl">${esc(C.meta.title)}：${esc(C.meta.subtitle)}｜${esc(C.meta.group)} ${esc(C.meta.kind)}</p></div>
+  <a class="btn" href="#s1">回到頂端 ↑</a>
+  <p class="mem"><b>組員</b>${C.meta.members.map(m => `<span>${esc(m)}</span>`).join("")}</p></div>`;
+
+/* 目前章節 */
+const links = [...document.querySelectorAll(".nav a")];
+const mark = id => links.forEach(a => {
+  const on = a.dataset.sec === id;
+  a.toggleAttribute("aria-current", on);
+  if (on) { const n = a.parentNode, l = a.offsetLeft - n.offsetLeft; if (l < n.scrollLeft || l + a.offsetWidth > n.scrollLeft + n.clientWidth) n.scrollLeft = l - 16; }
+});
+const spy = new IntersectionObserver(es => {
+  const v = es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+  if (v) mark(v.target.id);
+}, { rootMargin: "-30% 0px -60% 0px" });
+document.querySelectorAll("main .sec").forEach(s => spy.observe(s));
+
+/* 教學活動分頁 */
+const tabs = [...document.querySelectorAll(".tab")];
+function pick(i, focus) {
+  tabs.forEach((t, k) => { t.setAttribute("aria-selected", k === i); t.tabIndex = k === i ? 0 : -1; $("#lp" + k).hidden = k !== i; });
+  if (focus) tabs[i].focus();
+}
+$(".tabs").addEventListener("keydown", e => {
+  const i = tabs.indexOf(document.activeElement); if (i < 0) return;
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); pick((i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length, true); }
+});
+
+/* 教案預覽 */
+const viewer = $("#viewer");
+function openViewer(page) {
+  const r = C.resources;
+  if (!viewer.dataset.built) {
+    viewer.innerHTML = `<div class="vbar"><b>完整教案（${r.planPages} 頁）</b><a class="btn" href="${esc(r.planPdf)}" download="風中不落的球_完整教案.pdf">下載 PDF</a><button class="btn main" type="button" data-close>關閉</button></div>
+      <div class="pages">${Array.from({ length: r.planPages }, (_, i) => `<figure id="pg${i + 1}"><img src="files/plan/p-${String(i + 1).padStart(2, "0")}.jpg" alt="教案第 ${i + 1} 頁" loading="lazy" width="1240" height="1752"><figcaption>第 ${i + 1} 頁</figcaption></figure>`).join("")}</div>`;
+    viewer.dataset.built = 1;
+  }
+  viewer.showModal();
+  const el = $("#pg" + page); if (el) el.scrollIntoView({ block: "start" });
+}
+
+/* 模擬器 */
+const frame = $("#simframe");
+function toggleFs(el) {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  } catch (e) {}
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button,a"); if (!t) return;
+  if (t.dataset.tab) pick(+t.dataset.tab);
+  else if (t.dataset.view) openViewer(+t.dataset.view);
+  else if (t.hasAttribute("data-close")) viewer.close();
+  else if (t.dataset.act === "simfs") toggleFs($("#simwrap"));
+  else if (t.dataset.act === "simreset") { try { frame.contentDocument.getElementById("resetAll").click(); } catch (err) { frame.src = frame.src; } }
+});
+viewer.addEventListener("click", e => { if (e.target === viewer) viewer.close(); });
+
+
+/* 字型載入後版面會變高：帶 #章節 開啟時重新對齊 */
+if (location.hash.length > 1) {
+  const go = () => { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ behavior: "instant" }); };
+  go(); document.fonts.ready.then(go);
 }
 }

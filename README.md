@@ -13,11 +13,11 @@
 | Phase 0｜專案規範、Git 環境、資料清單 | ✅ 完成 |
 | Phase 1｜期中網站分析 | ✅ 完成 |
 | Phase 2｜教案分析與內容編輯（分析、大綱、分鏡、刪減紀錄） | ✅ 完成（分鏡 v2 已確認） |
-| Phase 3｜網站設計提案 | ✅ 已確認（B 方案配色、5 分鐘分鏡） |
-| Phase 4｜網站開發 | 🟨 第一版完成，待使用者檢視 |
+| Phase 3｜網站設計提案 | ✅ 已確認（第一版；改版提案第 2 版見 `docs/phase3-2-redesign-proposal.md`） |
+| Phase 4｜網站開發 | 🟨 單頁長捲動改版完成，待使用者檢視預覽後併入 main |
 | Phase 5｜測試與部署 | ⏳ |
 
-> 目前尚未製作網站內容。所有教案內容將以正式教案為依據，不使用示範內容。
+> 所有內容以正式教案（`files/lesson-plan.pdf`）為依據；教案沒有的資料保留位置並標示「待提供」。
 
 ## 文件
 
@@ -40,53 +40,42 @@
 
 ```
 .
-├── README.md
-├── CLAUDE.md
-├── .gitignore
-├── index.html            # 說課頁（說課／瀏覽兩種模式，6 個畫面）
-├── resources.html        # 完整教案及教材（下載、全螢幕預覽、課綱對應）
-├── _headers              # Cloudflare Pages 回應標頭
-├── css/site.css          # 設計 token、版面、三段字級
+├── index.html            # 單頁說課網站（9 個章節＋頁尾）
+├── resources.html        # 舊網址，自動轉到 index.html#s9
+├── css/site.css          # 設計 token、版面（字級固定，1rem = 20px）
 ├── js/content.js         # 所有網站文字的單一來源（改文字只改這裡）
-├── js/app.js             # 畫面產生、導覽、鍵盤、對話框、模擬器整合
-├── docs/                 # 規範、分析與分鏡文件
-├── files/
-│   ├── lesson-plan.pdf   # 完整教案（21 頁，含學習單）
-│   └── plan/p-01…21.jpg  # 教案頁面預覽圖
-├── vendor/               # jsPDF 2.5.1（模擬器匯出 PDF 用，本機託管）
-└── sim/
-    ├── levitation-lab.html  # 網站內嵌版模擬器（僅做整合調整，見 CHANGES.md）
-    ├── CHANGES.md
-    └── original/         # 使用者提供的模擬器原始檔（不修改）
+├── js/app.js             # 產生章節、導覽、教學活動分頁、模擬器控制、教案預覽
+├── fonts/*.woff2         # 本機託管的子集字型（Noto Sans TC、Noto Serif TC、Fraunces，OFL）
+├── tools/subset-fonts.py # 產生子集字型
+├── docs/                 # 規範、分析、分鏡與改版提案
+├── files/                # 完整教案 PDF 與頁面預覽圖
+├── vendor/               # jsPDF（模擬器匯出 PDF 用）
+└── sim/                  # 網站內嵌版模擬器；original/ 為原始檔（不修改）
 ```
 
 ## 開發方式
 
-不需安裝套件或建置。在專案根目錄啟動任一靜態伺服器即可預覽（模擬器以 iframe 內嵌，需透過 http 開啟，不能直接雙擊檔案）：
+不需建置。在專案根目錄啟動靜態伺服器預覽（模擬器以 iframe 內嵌，需透過 http 開啟）：
 
 ```bash
 python3 -m http.server 8000
 ```
 
-開啟 `http://localhost:8000/`。
+**章節**：1 課程定位｜2 課程架構｜3 教學理念｜4 先備與新概念｜5 學習目標｜6 教學活動｜7 實驗室｜8 評量方式｜9 教學附件；頁尾註明「科技領域教學演示專用」與組員名單。可用 `index.html#s1`～`#s9` 直接開到章節。
 
-**操作方式**
+**字級**：固定為說課等級，不提供切換；投影時若需要更大，用瀏覽器縮放（150% 已測試，不會出現水平捲動）。
 
-| 功能 | 操作 |
-|---|---|
-| 上一頁／下一頁 | ← → 、PageUp／PageDown、下方箭頭按鈕 |
-| 畫面內捲動（大字級時） | ↓ ↑，或點右下「下方還有內容」 |
-| 第一頁／最後一頁 | Home／End |
-| 全螢幕 | F 或「全螢幕」按鈕 |
-| 字級 | 一般 100%｜說課 125%（預設）｜投影 150%，會記住上次選擇 |
-| 模式 | 說課（一次一個畫面）／瀏覽（全部畫面連續捲動） |
-| 模擬器 | 點第三節或上方「04 互動模擬器」；可重新設定、全螢幕、另開新頁，並可「返回說課位置」 |
+**修改文字後**要重新產生字型子集，否則新增的字會以系統字型顯示：
 
-**投影解析度測試結果（說課模式 125%）**：1920×1080、1280×720 六個畫面皆完整呈現、不需捲動；1024×768 部分畫面需少量捲動（右下會出現提示）。150% 在 1920×1080 完整呈現，較小解析度改為畫面內捲動，不縮小字級，也沒有水平捲動。
+```bash
+python3 tools/subset-fonts.py <放 Google Fonts 原始字型檔的資料夾>
+```
 
-## 部署設定（Cloudflare Pages）
+原始字型檔（`NotoSansTC[wght].ttf`、`NotoSerifTC[wght].ttf`、`Fraunces[SOFT,WONK,opsz,wght].ttf`、`Fraunces-Italic[SOFT,WONK,opsz,wght].ttf`）可從 github.com/google/fonts 的 `ofl/` 取得；需要 `pip install fonttools brotli`。
 
-預計設定，待 Phase 5 確認：
+## 部署設定
+
+目前以 GitHub Pages 從 `main` 分支發布：https://cell0911162999-hue.github.io/techmaterial_final_pbl/ 。以下為 Cloudflare Pages 的預計設定：
 
 | 項目 | 值 |
 |---|---|
