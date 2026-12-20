@@ -114,13 +114,14 @@ function s6() {
 }
 
 /* ---------- 教學活動 ---------- */
+const evList = l => `<span class="lbl">評量方式</span><ul class="ev">${l.assess.map(a => `<li><b>${esc(a[0])}</b><span>${esc(a[1])}</span></li>`).join("")}</ul>`;
 function lessonPanel(l, i) {
   return `<div class="panel" role="tabpanel" id="lp${i}" aria-labelledby="lt${i}"${i ? " hidden" : ""}>
     <div class="ph"><span class="chip">第${CN[i]}節・40 分鐘</span><span class="chip line">${esc(l.stage)}</span><h3>${esc(l.name)}</h3>
       ${l.sim ? `<a class="btn main" href="#s8">懸浮球實驗室 ↓</a>` : ""}</div>
-    <div class="pg">
-      <div><span class="lbl">活動學習目標</span><ol class="ol">${l.goals.map((g, k) => `<li><i>${k + 1}</i><span>${esc(g)}</span></li>`).join("")}</ol></div>
-      <div><span class="lbl">評量方式</span><ul class="ev">${l.assess.map(a => `<li><b>${esc(a[0])}</b><span>${esc(a[1])}</span></li>`).join("")}</ul></div>
+    <div class="pg${l.video ? " has-vid" : ""}">
+      <div><span class="lbl">活動學習目標</span><ol class="ol">${l.goals.map((g, k) => `<li><i>${k + 1}</i><span>${esc(g)}</span></li>`).join("")}</ol>${l.video ? evList(l) : ""}</div>
+      ${l.video ? `<div><span class="lbl">組裝示範影片</span><div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${esc(l.video.id)}?rel=0" title="${esc(l.video.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div>` : `<div>${evList(l)}</div>`}
     </div>
     <p class="tools"><b>教學設備</b>${l.tools.map(esc).join("、")}</p>
   </div>`;
