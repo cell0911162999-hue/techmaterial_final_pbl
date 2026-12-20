@@ -15,12 +15,12 @@
   --serif:"ETF Serif","Noto Serif TC","Songti TC","PMingLiU",serif;
   --sans:"ETF Sans","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
   --latin:"ETF Latin",Georgia,"Times New Roman",serif;
-  /* 字級固定為說課等級（1rem = 20px） */
+  /* 字級固定（1rem = 17px） */
   --t-hero:3.4rem; --t-sec:2.5rem; --t-cq:2.15rem; --t-concept:1.8rem; --t-h3:1.6rem;
   --t-body:1.45rem; --t-note:1.125rem; --t-nav:1.05rem;
   --wrap:1560px; --gut:clamp(1.2rem,4vw,4rem); --r:1.1rem; --navh:4.2rem;
 }
-html{font-size:20px;scroll-behavior:smooth;scroll-padding-top:calc(var(--navh) + .5rem)}
+html{font-size:17px;scroll-behavior:smooth;scroll-padding-top:calc(var(--navh) + .5rem)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:var(--t-body);line-height:1.6;overflow-x:clip;-webkit-text-size-adjust:100%}
 h1,h2,h3,h4,p,ul,ol,figure{margin:0}
@@ -44,7 +44,7 @@ a{color:var(--clay-t)}
 .nav a .num{color:var(--clay-n);font-weight:600;font-size:1.05em}
 .nav a:hover{border-bottom-color:var(--wheat-2)}
 .nav a[aria-current]{border-bottom-color:var(--clay-n);font-weight:700}
-@media (max-width:1420px){.brand{display:none}.nav{justify-content:flex-start}}
+@media (max-width:1200px){.brand{display:none}.nav{justify-content:flex-start}}
 
 /* ===== 章節框架 ===== */
 .sec{position:relative;padding:clamp(2.5rem,7vh,5rem) 0 clamp(3rem,8vh,5.5rem)}
@@ -228,9 +228,9 @@ details.more[open] summary::before{content:"－"}
 .ol li{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.6rem;margin:.4rem 0;line-height:1.5}
 .ol li .num{color:var(--clay-n);font-weight:600;font-size:1.3em;line-height:1.2}
 .steps{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1.2rem 2.4rem;align-items:start}
-.st{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:1rem;padding:1.3rem 0;border-top:2px dotted var(--line)}
+.st{display:grid;grid-template-columns:6.2rem minmax(0,1fr);gap:1rem;padding:1.3rem 0;border-top:2px dotted var(--line)}
 .st:first-child{border-top:0;padding-top:0}
-.st .m{display:flex;flex-direction:column;align-items:flex-start;gap:.4rem}
+.st .m{display:flex;flex-direction:column;align-items:center;gap:.4rem}
 .st .m .num{font-size:2.8rem;font-weight:600;line-height:1;color:var(--clay-n)}
 .st .m span{font-size:var(--t-note);font-weight:700;color:var(--ink);border-radius:999px;padding:0 .6em;white-space:nowrap}
 .st .m span.c0,.st .m span.c1{color:#fff}

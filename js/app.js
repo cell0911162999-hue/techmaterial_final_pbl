@@ -70,7 +70,7 @@ function s1() {
       <p class="sub">${esc(m.subtitle)}</p>
       <div class="cq"><span class="lbl">核心問題</span><b>${esc(m.coreQuestion)}</b></div>
       <p class="sum">${esc(m.summary)}</p>
-      <div class="acts"><a class="btn main" href="#s2">看五節課的探究路徑 ↓</a><a class="btn" href="#s7">直接開懸浮球實驗室</a></div>
+      <div class="acts"><a class="btn main" href="#s2">課程設計架構圖 ↓</a><a class="btn" href="#s7">懸浮球實驗室</a></div>
       <dl class="facts">${m.facts.map(f => `<div><dt>${esc(f[0])}</dt><dd><b>${esc(f[1])}</b><span>${esc(f[2])}</span></dd></div>`).join("")}</dl>
       <p class="team">教學設計　<b>${m.members.map(esc).join("、")}</b></p>
     </div>
@@ -85,7 +85,7 @@ function s2() {
     <div class="stats">
       <div>${N("5")}<span class="u">節課</span><span class="x">每節 40 分鐘</span></div>
       <div>${N("200")}<span class="u">分鐘</span><span class="x">國小六年級下學期</span></div>
-      <div>${N("3")}<span class="u">個階段</span><span class="x">POE 探究 → 驗證與應用 → 反思與遷移</span></div>
+      <div>${N(C.assessment.length)}<span class="u">項評量</span><span class="x">以學習表現作為評量標準</span></div>
     </div>
     <div class="path">
       <div class="poeband"><span>POE 探究 <i class="it">Predict · Observe · Explain</i></span></div><div class="gap"></div>
@@ -105,7 +105,7 @@ function s3() {
   const roman = ["i", "ii", "iii"];
   return section("s3", 3, `${head("s3", 3)}
     <div class="ideas">${C.ideas.map((d, i) => `<article class="idea"><span class="num">${roman[i]}</span><h3>${esc(d.h)}</h3><p>${esc(d.p)}</p></article>`).join("")}</div>
-    <p class="poe-line it">Predict · Observe · Explain <small>預測 → 觀察 → 解釋，教案的探究流程</small></p>
+    <p class="poe-line it">Predict · Observe · Explain <small>預測 → 觀察 → 解釋（POE 探究流程）</small></p>
     <div class="two">
       <div class="card"><h3>總綱核心素養</h3><ul class="comp">${C.competencies.map(c => `<li>${N(c[0])}<b>${esc(c[1])}</b><span>${esc(c[2])}</span></li>`).join("")}</ul></div>
       <div class="stack">
@@ -120,18 +120,18 @@ function s4() {
   const p = C.prior;
   return section("s4", 4, `${head("s4", 4)}
     <div class="bridge">
-      <div class="card k"><h3>學生已經會</h3><ul>${p.known.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>
+      <div class="card k"><h3>先備知識</h3><ul>${p.known.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>
       <span class="arr" aria-hidden="true">→</span>
-      <div class="old"><span class="lbl">舊解釋</span><b>「${esc(p.oldExplanation)}」</b></div>
+      <div class="old"><span class="lbl">舊經驗的解釋</span><b>「${esc(p.oldExplanation)}」</b></div>
       <span class="arr" aria-hidden="true">→</span>
-      <div class="card x"><h3>解釋不了的現象</h3><ul>${p.puzzles.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>
+      <div class="card x"><h3>舊經驗無法解釋的現象</h3><ul>${p.puzzles.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>
     </div>
     <div class="concept">
       <figure>${SVG.concept}<figcaption class="note"><span class="k-flow">藍色</span>＝氣流方向　<span class="k-push">紅色</span>＝壓力推擠方向</figcaption></figure>
       <div class="con">${C.concepts.map(c => `<div><h3>${esc(c.name)}<span class="it">${esc(c.en)}</span></h3><p>${esc(c.text)}</p></div>`).join("")}
         <p class="note">${esc(C.conceptNote)}</p></div>
     </div>
-    <details class="more"><summary>先備知識完整版（教案原文整理）</summary>
+    <details class="more"><summary>先備知識（教案原文）</summary>
       <div class="full">${p.full.map(g => `<div><h4>${esc(g.h)}</h4><ul>${g.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("")}</div>
     </details>`, true);
 }
@@ -142,14 +142,15 @@ function s5() {
   const rowText = r => r.split("、").map(x => x.startsWith("pa") ? "自 " + x : x).map(short).filter(Boolean)[0] || "";
   return section("s5", 5, `${head("s5", 5)}
     <div class="goals">${C.goals.map((g, i) => `<article class="goal"><span class="num">${i + 1}<small>目標</small></span><p>${esc(g)}</p><span class="note">活動${CN[i]}</span></article>`).join("")}</div>
-    <h3 class="tbl-h">雙向細目表<small>欄＝學習內容，列＝學習表現；交會處為對應的單元學習目標</small></h3>
+    <h3 class="tbl-h">雙向細目表</h3>
     <div class="scroll"><table class="mx">
       <thead><tr><th scope="col">學習表現 ＼ 學習內容</th>${mx.cols.map(c => `<th scope="col"><b>${esc(c)}</b><span>${esc(short(c))}</span></th>`).join("")}</tr></thead>
       <tbody>${mx.rows.map(r => `<tr><th scope="row"><b>${esc(r[0])}</b><span>${esc(rowText(r[0]))}</span></th>${r[1].map(v => v ? `<td class="on"><b>${v}</b><span>目標 ${v}・活動${CN[v - 1]}</span></td>` : `<td class="off"><span class="note">—</span></td>`).join("")}</tr>`).join("")}</tbody>
     </table></div>
     <div class="focus"><h3 class="tbl-h">學習重點</h3>${C.focus.map(f => `<div class="row"><b>${esc(f.domain)}</b>
-      <div><h4>學習內容</h4>${codeList(f.content)}</div>
-      <div><h4>學習表現</h4>${codeList(f.perf)}</div></div>`).join("")}</div>`);
+      <div><h4>學習內容</h4>${codeList(f.content, false)}</div>
+      <div><h4>學習表現</h4>${codeList(f.perf, false)}</div></div>`).join("")}
+      <details class="more"><summary>課綱條目全文</summary><div class="full">${C.focus.map(f => `<div><h4>${esc(f.domain)}</h4>${codeList([...f.content, ...f.perf])}</div>`).join("")}</div></details></div>`);
 }
 
 /* ---------- 6 教學活動 ---------- */
@@ -194,7 +195,7 @@ function s7() {
   const s = C.sim;
   return section("s7", 7, `${head("s7", 7)}
     <p class="simq"><small>第三節關鍵提問</small>${esc(s.question)}</p>
-    <div class="simbar"><div class="chips"><span class="lbl" style="margin:0 .4rem 0 0">可以改變的變因</span>${s.vars.map(v => `<span class="chip">${esc(v)}</span>`).join("")}</div>
+    <div class="simbar"><div class="chips"><span class="lbl" style="margin:0 .4rem 0 0">可操作變因</span>${s.vars.map(v => `<span class="chip">${esc(v)}</span>`).join("")}</div>
       <button class="btn" type="button" data-act="simfs">⛶ 全螢幕</button>
       <button class="btn" type="button" data-act="simreset">↺ 重新設定</button>
       <a class="btn" href="${esc(s.src)}?scale=${SIM_SCALE}" target="_blank" rel="noopener">↗ 另開新頁</a></div>
@@ -210,7 +211,7 @@ function s8() {
     <div class="rub">
       <div class="row hdr" aria-hidden="true"><span>項次</span><span>以學習表現作為評量標準</span><span>評量工具</span><span>具體評量方式</span></div>
       ${C.assessment.map((a, i) => `<article class="row">${N(i + 1)}
-        <div>${codeList(a.perf)}<p class="note">對應學習內容　<b>${esc(a.content)}</b></p></div>
+        <div>${codeList(a.perf, false)}<p class="note">對應學習內容　<b>${esc(a.content)}</b></p></div>
         <div class="tool"><b>${esc(a.tool)}</b><span>${esc(a.lesson)}</span></div>
         <p>${esc(a.basis)}</p></article>`).join("")}
     </div>`, true);
@@ -223,7 +224,7 @@ function s9() {
     <div class="att">
       <article class="card"><span class="tag">PDF・${r.planPages} 頁</span><h3>完整教案</h3>
         <p>雙向細目、教案概述、評量方式、課程設計架構圖、五個活動的步驟與附錄學習單。</p>
-        <div class="acts"><a class="btn main" href="${esc(r.planPdf)}" download="風中不落的球_完整教案.pdf">下載 PDF</a><button class="btn" type="button" data-view="1">全螢幕預覽</button></div></article>
+        <div class="acts"><a class="btn main" href="${esc(r.planPdf)}" download="火箭懸浮球_完整教案.pdf">下載 PDF</a><button class="btn" type="button" data-view="1">全螢幕預覽</button></div></article>
     </div>
     <h3 class="tbl-h ws-h">學習單<small>${r.worksheets.length} 份，取自教案附錄。${esc(r.worksheetNote)}</small></h3>
     <div class="ws">${r.worksheets.map(w => `<article class="card"><span class="tag">${esc(w.lesson)}・${w.pages} 頁</span>
@@ -270,7 +271,7 @@ const viewer = $("#viewer");
 function openViewer(page) {
   const r = C.resources;
   if (!viewer.dataset.built) {
-    viewer.innerHTML = `<div class="vbar"><b>完整教案（${r.planPages} 頁）</b><a class="btn" href="${esc(r.planPdf)}" download="風中不落的球_完整教案.pdf">下載 PDF</a><button class="btn main" type="button" data-close>關閉</button></div>
+    viewer.innerHTML = `<div class="vbar"><b>完整教案（${r.planPages} 頁）</b><a class="btn" href="${esc(r.planPdf)}" download="火箭懸浮球_完整教案.pdf">下載 PDF</a><button class="btn main" type="button" data-close>關閉</button></div>
       <div class="pages">${Array.from({ length: r.planPages }, (_, i) => `<figure id="pg${i + 1}"><img src="files/plan/p-${String(i + 1).padStart(2, "0")}.jpg" alt="教案第 ${i + 1} 頁" loading="lazy" width="1240" height="1752"><figcaption>第 ${i + 1} 頁</figcaption></figure>`).join("")}</div>`;
     viewer.dataset.built = 1;
   }
