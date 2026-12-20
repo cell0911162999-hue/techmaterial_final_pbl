@@ -53,9 +53,9 @@ const SVG = {
 };
 
 /* ---------- 共用片段 ---------- */
-const head = (id, n) => {
+const head = (id, n, extra = "") => {
   const s = C.sections[id];
-  return `<div class="hd"><span class="n">${n}</span><div><span class="k">${esc(C.nav[n - 1][1])}</span><h2>${esc(s.title)}</h2></div>${s.lead ? `<p>${esc(s.lead)}</p>` : ""}</div>`;
+  return `<div class="hd"><span class="n">${n}</span><h2>${esc(s.title)}</h2>${extra}</div>`;
 };
 const codeList = (codes, withText = true) => `<ul class="codes">${codes.map(c => `<li><b>${esc(c)}</b>${withText && C.codes[c] ? `<span>${esc(C.codes[c])}</span>` : ""}</li>`).join("")}</ul>`;
 const section = (id, n, body, wheat) => `${n > 1 ? SVG.flow(n) : ""}<section class="sec${wheat ? " w" : ""}" id="${id}" aria-labelledby="${id}-h"><div class="wrap">${body.replace('<h2>', `<h2 id="${id}-h">`)}</div></section>`;
@@ -65,7 +65,7 @@ function s1() {
   const m = C.meta;
   return `<section class="sec hero" id="s1" aria-labelledby="s1-h"><div class="wrap"><div class="g">
     <div>
-      <p class="eyebrow"><span>${esc(m.group)}・${esc(m.kind)}</span><span>${N("1")} 課程定位</span></p>
+      <p class="eyebrow">${esc(m.group)}・${esc(m.kind)}</p>
       <h1 id="s1-h">${esc(m.title)}</h1>
       <p class="sub">${esc(m.subtitle)}</p>
       <div class="cq"><span class="lbl">核心問題</span><b>${esc(m.coreQuestion)}</b></div>
@@ -82,11 +82,6 @@ function s1() {
 function s2() {
   const st = C.structure;
   return section("s2", 2, `${head("s2", 2)}
-    <div class="stats">
-      <div>${N("5")}<span class="u">節課</span><span class="x">每節 40 分鐘</span></div>
-      <div>${N("200")}<span class="u">分鐘</span><span class="x">國小六年級下學期</span></div>
-      <div>${N(C.assessment.length)}<span class="u">項評量</span><span class="x">以學習表現作為評量標準</span></div>
-    </div>
     <div class="path">
       <div class="poeband"><span>POE 探究 <i class="it">Predict · Observe · Explain</i></span></div><div class="gap"></div>
       ${st.map(s => `<article class="step${s.sim ? " sim" : ""}">
@@ -105,83 +100,53 @@ function s3() {
   const roman = ["i", "ii", "iii"];
   return section("s3", 3, `${head("s3", 3)}
     <div class="ideas">${C.ideas.map((d, i) => `<article class="idea"><span class="num">${roman[i]}</span><h3>${esc(d.h)}</h3><p>${esc(d.p)}</p></article>`).join("")}</div>
-    <p class="poe-line it">Predict · Observe · Explain <small>預測 → 觀察 → 解釋（POE 探究流程）</small></p>
-    <div class="two">
-      <div class="card"><h3>總綱核心素養</h3><ul class="comp">${C.competencies.map(c => `<li>${N(c[0])}<b>${esc(c[1])}</b><span>${esc(c[2])}</span></li>`).join("")}</ul></div>
-      <div class="stack">
-        <div class="card"><h3>跨領域統整</h3><p>${esc(C.crossDomain)}</p></div>
-        <div class="card"><h3>教學設備</h3><div class="chips">${C.equipment.map(e => `<span class="chip">${esc(e)}</span>`).join("")}</div></div>
-      </div>
+    <div class="three">
+      <div class="card"><h3>總綱核心素養</h3><ul class="comp">${C.competencies.map(c => `<li>${N(c[0])}<b>${esc(c[1])}</b></li>`).join("")}</ul></div>
+      <div class="card"><h3>跨領域統整</h3><p>${esc(C.crossDomain)}</p></div>
+      <div class="card"><h3>教學設備</h3><p>${C.equipment.map(esc).join("、")}</p></div>
     </div>`);
 }
 
 /* ---------- 4 先備知識與新概念 ---------- */
 function s4() {
-  const p = C.prior;
   return section("s4", 4, `${head("s4", 4)}
-    <div class="bridge">
-      <div class="card k"><h3>先備知識</h3><ul>${p.known.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>
+    <div class="pk">
+      <div class="old2"><h3 class="tbl-h">舊經驗</h3>
+        ${C.prior.map(g => `<div class="gr"><div class="when"><b>${esc(g.when)}</b><span>${esc(g.where)}</span></div>
+          <ul>${g.items.map(it => `<li><b>${esc(it[0])}</b>${esc(it[1])}</li>`).join("")}</ul></div>`).join("")}
+      </div>
       <span class="arr" aria-hidden="true">→</span>
-      <div class="old"><span class="lbl">舊經驗的解釋</span><b>「${esc(p.oldExplanation)}」</b></div>
-      <span class="arr" aria-hidden="true">→</span>
-      <div class="card x"><h3>舊經驗無法解釋的現象</h3><ul>${p.puzzles.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>
-    </div>
-    <div class="concept">
-      <figure>${SVG.concept}<figcaption class="note"><span class="k-flow">藍色</span>＝氣流方向　<span class="k-push">紅色</span>＝壓力推擠方向</figcaption></figure>
-      <div class="con">${C.concepts.map(c => `<div><h3>${esc(c.name)}<span class="it">${esc(c.en)}</span></h3><p>${esc(c.text)}</p></div>`).join("")}
-        <p class="note">${esc(C.conceptNote)}</p></div>
-    </div>
-    <details class="more"><summary>先備知識（教案原文）</summary>
-      <div class="full">${p.full.map(g => `<div><h4>${esc(g.h)}</h4><ul>${g.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("")}</div>
-    </details>`, true);
+      <div class="new2"><h3 class="tbl-h">新概念<small>${esc(C.newConcept)}</small></h3>
+        <div class="concept">
+          <figure>${SVG.concept}<figcaption class="note"><span class="k-flow">藍色</span>＝氣流方向　<span class="k-push">紅色</span>＝壓力推擠方向</figcaption></figure>
+          <div class="con">${C.concepts.map(c => `<div><h4>${esc(c.name)}<span class="it">${esc(c.en)}</span></h4><p>${esc(c.text)}</p></div>`).join("")}</div>
+        </div>
+      </div>
+    </div>`, true);
 }
 
 /* ---------- 5 學習目標 ---------- */
 function s5() {
-  const mx = C.matrix, short = c => (C.codes[c] || "").replace(/。$/, "");
-  const rowText = r => r.split("、").map(x => x.startsWith("pa") ? "自 " + x : x).map(short).filter(Boolean)[0] || "";
+  const mx = C.matrix, txt = c => (C.codes[c] || "").replace(/。$/, "");
+  const rowCodes = r => r.split("、").map(x => x.startsWith("pa") ? "自 " + x : x);
   return section("s5", 5, `${head("s5", 5)}
-    <div class="goals">${C.goals.map((g, i) => `<article class="goal"><span class="num">${i + 1}<small>目標</small></span><p>${esc(g)}</p><span class="note">活動${CN[i]}</span></article>`).join("")}</div>
-    <h3 class="tbl-h">雙向細目表</h3>
-    <div class="scroll"><table class="mx">
-      <thead><tr><th scope="col">學習表現 ＼ 學習內容</th>${mx.cols.map(c => `<th scope="col"><b>${esc(c)}</b><span>${esc(short(c))}</span></th>`).join("")}</tr></thead>
-      <tbody>${mx.rows.map(r => `<tr><th scope="row"><b>${esc(r[0])}</b><span>${esc(rowText(r[0]))}</span></th>${r[1].map(v => v ? `<td class="on"><b>${v}</b><span>目標 ${v}・活動${CN[v - 1]}</span></td>` : `<td class="off"><span class="note">—</span></td>`).join("")}</tr>`).join("")}</tbody>
-    </table></div>
-    <div class="focus"><h3 class="tbl-h">學習重點</h3>${C.focus.map(f => `<div class="row"><b>${esc(f.domain)}</b>
-      <div><h4>學習內容</h4>${codeList(f.content, false)}</div>
-      <div><h4>學習表現</h4>${codeList(f.perf, false)}</div></div>`).join("")}
-      <details class="more"><summary>課綱條目全文</summary><div class="full">${C.focus.map(f => `<div><h4>${esc(f.domain)}</h4>${codeList([...f.content, ...f.perf])}</div>`).join("")}</div></details></div>`);
+    <table class="mx">
+      <colgroup><col class="c0">${mx.cols.map(() => "<col>").join("")}</colgroup>
+      <thead><tr><th scope="col" class="corner">學習表現 ＼ 學習內容</th>${mx.cols.map(c => `<th scope="col"><b>${esc(c)}</b><span>${esc(txt(c))}</span></th>`).join("")}</tr></thead>
+      <tbody>${mx.rows.map(r => `<tr><th scope="row"><b>${esc(r[0])}</b>${rowCodes(r[0]).map(c => `<span>${esc(txt(c))}</span>`).join("")}</th>${r[1].map(v => v ? `<td class="on"><b>目標${CN[v - 1]}<small>活動${CN[v - 1]}</small></b><span>${esc(C.goals[v - 1])}</span></td>` : `<td class="off"></td>`).join("")}</tr>`).join("")}</tbody>
+    </table>`);
 }
 
 /* ---------- 6 教學活動 ---------- */
 function lessonPanel(l, i) {
-  const total = l.steps.reduce((a, s) => a + s.min, 0);
   return `<div class="panel" role="tabpanel" id="lp${i}" aria-labelledby="lt${i}"${i ? " hidden" : ""}>
-    <div class="ph">
-      <div>
-        <div class="meta"><span class="chip c">第${CN[i]}節・活動${CN[i]}</span><span class="chip ${i < 2 ? "s" : ""}">${esc(l.stage)}</span></div>
-        <h3>${esc(l.name)}</h3><p class="sub">${esc(l.sub)}</p>
-        <p class="brief">${esc(l.brief)}</p>
-      </div>
-      <div class="time"><span class="lbl">時間分配</span><div class="big">${N(total)}<b>分鐘</b></div>
-        <div class="bar" role="img" aria-label="${l.steps.map(s => `${s.phase} ${s.min} 分鐘`).join("、")}">${l.steps.map((s, k) => `<i class="c${k}" style="flex:${s.min}"></i>`).join("")}</div>
-        <ul class="legend">${l.steps.map((s, k) => `<li><i class="c${k}"></i><span>${esc(s.phase)}</span>${N(s.min + "′")}</li>`).join("")}</ul>
-      </div>
-    </div>
+    <div class="ph"><span class="chip c">第${CN[i]}節・40 分鐘</span><span class="chip ${i < 2 ? "s" : ""}">${esc(l.stage)}</span><h3>${esc(l.name)}</h3>
+      ${l.sim ? `<a class="btn main" href="#s7">懸浮球實驗室 ↓</a>` : ""}</div>
     <div class="pg">
-      <div><span class="lbl">學習表現</span>${codeList(l.perf, false)}<span class="lbl">學習內容</span>${codeList(l.content, false)}</div>
       <div><span class="lbl">活動學習目標</span><ol class="ol">${l.goals.map((g, k) => `<li>${N(k + 1)}<span>${esc(g)}</span></li>`).join("")}</ol></div>
+      <div><span class="lbl">評量方式</span><ul class="ev">${l.assess.map(a => `<li><b>${esc(a[0])}</b><span>${esc(a[1])}</span></li>`).join("")}</ul></div>
     </div>
-    <div class="steps">
-      <div>${l.steps.map((s, k) => `<div class="st"><div class="m">${N(String(k + 1).padStart(2, "0"))}<span class="c${k}">${s.min} 分鐘</span></div>
-        <div><h4>${esc(s.name)}<small>【${esc(s.phase)}】</small></h4><ul>${s.items.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></div>`).join("")}</div>
-      <div class="aside">
-        <div class="box q"><h4>關鍵提問</h4><ul>${l.questions.map(q => `<li>${esc(q)}</li>`).join("")}</ul></div>
-        <div class="box"><h4>評量方式</h4><ul class="ev">${l.assess.map(a => `<li><b>${esc(a[0])}</b><span>${esc(a[1])}</span></li>`).join("")}</ul></div>
-        <div class="box"><h4>教學設備</h4><div class="chips">${l.tools.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div></div>
-        ${l.sim ? `<a class="btn main" href="#s7">開啟懸浮球實驗室 ↓</a>` : ""}
-      </div>
-    </div>
+    <p class="tools"><b>教學設備</b>${l.tools.map(esc).join("、")}</p>
   </div>`;
 }
 function s6() {
@@ -193,12 +158,10 @@ function s6() {
 /* ---------- 7 實驗室 ---------- */
 function s7() {
   const s = C.sim;
-  return section("s7", 7, `${head("s7", 7)}
-    <p class="simq"><small>第三節關鍵提問</small>${esc(s.question)}</p>
-    <div class="simbar"><div class="chips"><span class="lbl" style="margin:0 .4rem 0 0">可操作變因</span>${s.vars.map(v => `<span class="chip">${esc(v)}</span>`).join("")}</div>
-      <button class="btn" type="button" data-act="simfs">⛶ 全螢幕</button>
+  return section("s7", 7, `${head("s7", 7, `<div class="simbar">
+      <button class="btn main" type="button" data-act="simfs">⛶ 全螢幕</button>
       <button class="btn" type="button" data-act="simreset">↺ 重新設定</button>
-      <a class="btn" href="${esc(s.src)}?scale=${SIM_SCALE}" target="_blank" rel="noopener">↗ 另開新頁</a></div>
+      <a class="btn" href="${esc(s.src)}?scale=${SIM_SCALE}" target="_blank" rel="noopener">↗ 另開新頁</a></div>`)}
     <div class="simwrap" id="simwrap">
       <div class="fsx"><button class="btn" type="button" data-act="simreset">↺ 重新設定</button><button class="btn main" type="button" data-act="simfs">結束全螢幕</button></div>
       <iframe id="simframe" title="${esc(s.name)}模擬器" loading="lazy" src="${esc(s.src)}?scale=${SIM_SCALE}"></iframe>
