@@ -224,10 +224,11 @@ function s9() {
       <article class="card"><span class="tag">PDF・${r.planPages} 頁</span><h3>完整教案</h3>
         <p>雙向細目、教案概述、評量方式、課程設計架構圖、五個活動的步驟與附錄學習單。</p>
         <div class="acts"><a class="btn main" href="${esc(r.planPdf)}" download="風中不落的球_完整教案.pdf">下載 PDF</a><button class="btn" type="button" data-view="1">全螢幕預覽</button></div></article>
-      <article class="card pend"><span class="tag">${r.worksheetCount} 份・定稿待提供</span><h3>學習單</h3>
-        <p>定稿檔案待提供。目前版本收錄在完整教案第 ${esc(r.worksheetPages)} 頁。</p>
-        <div class="acts"><button class="btn" type="button" data-view="16">看教案附錄</button></div></article>
     </div>
+    <h3 class="tbl-h ws-h">學習單<small>${r.worksheets.length} 份，取自教案附錄。${esc(r.worksheetNote)}</small></h3>
+    <div class="ws">${r.worksheets.map(w => `<article class="card"><span class="tag">${esc(w.lesson)}・${w.pages} 頁</span>
+      <h3>${esc(w.title)}</h3><p>${esc(w.sub)}</p>
+      <div class="acts"><a class="btn main" href="${esc(w.file)}" download="${esc(w.lesson + "_" + w.title)}.pdf">下載</a><button class="btn" type="button" data-view="${w.page}">預覽</button></div></article>`).join("")}</div>
     <div class="refs"><h3 class="tbl-h">參考資料</h3><ol>${r.references.map((x, i) => `<li>${N(String(i + 1).padStart(2, "0"))}<span>${esc(x)}</span></li>`).join("")}</ol></div>`);
 }
 
@@ -274,7 +275,8 @@ function openViewer(page) {
     viewer.dataset.built = 1;
   }
   viewer.showModal();
-  const el = $("#pg" + page); if (el) el.scrollIntoView({ block: "start" });
+  const el = $("#pg" + page);
+  viewer.scrollTop = el ? el.offsetTop - $(".vbar").offsetHeight - 8 : 0;
 }
 
 /* 模擬器 */

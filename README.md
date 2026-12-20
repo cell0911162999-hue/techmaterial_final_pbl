@@ -48,7 +48,7 @@
 ├── fonts/*.woff2         # 本機託管的子集字型（Noto Sans TC、Noto Serif TC、Fraunces，OFL）
 ├── tools/subset-fonts.py # 產生子集字型
 ├── docs/                 # 規範、分析、分鏡與改版提案
-├── files/                # 完整教案 PDF 與頁面預覽圖
+├── files/                # 完整教案 PDF、頁面預覽圖、worksheets/（4 份學習單，取自教案附錄）
 ├── vendor/               # jsPDF（模擬器匯出 PDF 用）
 └── sim/                  # 網站內嵌版模擬器；original/ 為原始檔（不修改）
 ```

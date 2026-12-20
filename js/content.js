@@ -209,8 +209,14 @@ window.CONTENT = {
   resources: {
     planPdf: "files/lesson-plan.pdf",
     planPages: 21,
-    worksheetCount: 4,
-    worksheetPages: "16–21",
+    /* 學習單：取自教案附錄（活動二無學習單；活動三以模擬器進行，不另附） */
+    worksheets: [
+      { lesson: "活動一", title: "預測單", sub: "風中的球觀察筆記", file: "files/worksheets/ws-1.pdf", page: 16, pages: 1 },
+      { lesson: "活動四", title: "挑戰實驗單", sub: "不碰球的挑戰", file: "files/worksheets/ws-4.pdf", page: 18, pages: 2 },
+      { lesson: "活動五", title: "反思單", sub: "從失敗中找答案", file: "files/worksheets/ws-5a.pdf", page: 20, pages: 1 },
+      { lesson: "活動五之二", title: "生活科技力圖學習單", sub: "生活中的白努利高手", file: "files/worksheets/ws-5b.pdf", page: 21, pages: 1 }
+    ],
+    worksheetNote: "活動二沒有學習單；活動三在懸浮球實驗室操作，實驗紀錄可直接從模擬器下載 PDF。",
     references: [
       "國家教育研究院（2018）。十二年國民基本教育課程綱要國民中小學暨普通型高級中等學校：自然科學領域（民國107年11月）。",
       "國家教育研究院（2020）。國民小學科技教育及資訊教育課程發展參考說明（民國109年6月）。",

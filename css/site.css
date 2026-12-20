@@ -281,7 +281,15 @@ details.more[open] summary::before{content:"－"}
 .refs{margin-top:2.8rem}
 .refs li{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:1rem;padding:.9rem 0;border-top:2px dotted var(--line);font-size:var(--t-note);line-height:1.6}
 .refs li .num{font-size:1.8rem;color:var(--clay-n);line-height:1;font-weight:600}
-@media (max-width:900px){.att{grid-template-columns:minmax(0,1fr)}}
+.att{grid-template-columns:minmax(0,1fr)}
+.ws-h{margin-top:2.6rem}
+.ws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2rem}
+.ws .card{display:flex;flex-direction:column;gap:.6rem}
+.ws .card h3{margin:0;text-wrap:balance}
+.ws .card p{font-size:var(--t-note);color:var(--mute)}
+.ws .acts{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:auto;padding-top:.6rem}
+@media (max-width:1300px){.ws{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.ws{grid-template-columns:minmax(0,1fr)}}
 
 /* ===== 頁尾 ===== */
 .foot{background:var(--wheat);padding:2.6rem 0 3rem}
@@ -299,7 +307,8 @@ details.more[open] summary::before{content:"－"}
 .vbar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;padding:.7rem var(--gut);background:#38352E;font-size:var(--t-nav)}
 .vbar b{flex:1}
 .pages{display:flex;flex-direction:column;align-items:center;gap:1.2rem;padding:1rem}
-.pages img{width:min(1100px,100%);height:auto;background:#fff;display:block}
+.pages figure{width:min(1100px,100%)}
+.pages img{width:100%;height:auto;aspect-ratio:1240/1752;background:#fff;display:block}
 .pages figcaption{font-size:var(--t-note);text-align:center;margin-top:.3rem}
 
 @media print{.top,.simwrap,.tabs,.flowline{display:none}.sec{padding:1rem 0}.panel[hidden]{display:flex!important}}
