@@ -200,13 +200,13 @@ window.CONTENT = {
   /* 9 教學附件 */
   resources: {
     planPdf: "files/lesson-plan.pdf",
-    planPages: 21,
+    planPages: 20,
     /* 學習單：取自教案附錄（活動二無學習單；活動三以模擬器進行，不另附） */
     worksheets: [
-      { lesson: "活動一", title: "預測單", sub: "風中的球觀察筆記", file: "files/worksheets/ws-1.pdf", page: 16, pages: 1 },
-      { lesson: "活動四", title: "挑戰實驗單", sub: "不碰球的挑戰", file: "files/worksheets/ws-4.pdf", page: 18, pages: 2 },
-      { lesson: "活動五", title: "反思單", sub: "從失敗中找答案", file: "files/worksheets/ws-5a.pdf", page: 20, pages: 1 },
-      { lesson: "活動五之二", title: "生活科技力圖學習單", sub: "生活中的白努利高手", file: "files/worksheets/ws-5b.pdf", page: 21, pages: 1 }
+      { lesson: "活動一", title: "預測單", sub: "風中的球觀察筆記", file: "files/worksheets/ws-1.pdf", page: 15, pages: 1 },
+      { lesson: "活動四", title: "挑戰實驗單", sub: "不碰球的挑戰", file: "files/worksheets/ws-4.pdf", page: 17, pages: 2 },
+      { lesson: "活動五", title: "反思單", sub: "從失敗中找答案", file: "files/worksheets/ws-5a.pdf", page: 19, pages: 1 },
+      { lesson: "活動五之二", title: "生活科技力圖學習單", sub: "生活中的白努利高手", file: "files/worksheets/ws-5b.pdf", page: 20, pages: 1 }
     ],
     worksheetNote: "活動二無學習單；活動三以「懸浮球實驗室」模擬器進行，實驗紀錄可由模擬器匯出 PDF。",
     references: [

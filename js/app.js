@@ -257,9 +257,9 @@ function s9() {
   return section("s9", `${head("s9")}
     <div class="att">
       <div class="box fill plan"><b>完整教案</b><span>PDF・${r.planPages} 頁</span>
-        <div class="acts"><a class="btn inv" href="${esc(r.planPdf)}" download="火箭懸浮球_完整教案.pdf">下載</a><button class="btn inv line" type="button" data-view="1">預覽</button></div></div>
-      ${r.worksheets.map(w => `<div class="box"><span class="k">${esc(w.lesson)}</span><b>${esc(w.title)}</b>
-        <div class="acts"><a class="btn main" href="${esc(w.file)}" download="${esc(w.lesson + "_" + w.title)}.pdf">下載</a><button class="btn" type="button" data-view="${w.page}">預覽</button></div></div>`).join("")}
+        <div class="acts"><a class="btn inv" href="${esc(r.planPdf)}" download="火箭懸浮球_完整教案.pdf">下載</a><button class="btn inv line" type="button" data-view="plan">預覽</button></div></div>
+      ${r.worksheets.map((w, k) => `<div class="box"><span class="k">${esc(w.lesson)}</span><b>${esc(w.title)}</b>
+        <div class="acts"><a class="btn main" href="${esc(w.file)}" download="${esc(w.lesson + "_" + w.title)}.pdf">下載</a><button class="btn" type="button" data-view="${k}">預覽</button></div></div>`).join("")}
     </div>
     <p class="note center">${esc(r.worksheetNote)}</p>
     <ol class="refs">${r.references.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`, deco("a-tl"));
@@ -308,16 +308,16 @@ $(".tabs").addEventListener("keydown", e => {
 
 /* 教案預覽 */
 const viewer = $("#viewer");
-function openViewer(page) {
-  const r = C.resources;
-  if (!viewer.dataset.built) {
-    viewer.innerHTML = `<div class="vbar"><b>完整教案（${r.planPages} 頁）</b><a class="btn" href="${esc(r.planPdf)}" download="火箭懸浮球_完整教案.pdf">下載 PDF</a><button class="btn main" type="button" data-close>關閉</button></div>
-      <div class="pages">${Array.from({ length: r.planPages }, (_, i) => `<figure id="pg${i + 1}"><img src="files/plan/p-${String(i + 1).padStart(2, "0")}.jpg" alt="教案第 ${i + 1} 頁" loading="lazy" width="1240" height="1752"><figcaption>第 ${i + 1} 頁</figcaption></figure>`).join("")}</div>`;
-    viewer.dataset.built = 1;
-  }
+/* 預覽：完整教案顯示全部頁面；學習單只顯示自己的頁面 */
+function openViewer(key) {
+  const r = C.resources, w = key === "plan" ? null : r.worksheets[+key];
+  const from = w ? w.page : 1, count = w ? w.pages : r.planPages;
+  const title = w ? `${w.lesson}　${w.title}` : `完整教案（${r.planPages} 頁）`;
+  const file = w ? w.file : r.planPdf, name = w ? `${w.lesson}_${w.title}.pdf` : "火箭懸浮球_完整教案.pdf";
+  viewer.innerHTML = `<div class="vbar"><b>${esc(title)}</b><a class="btn" href="${esc(file)}" download="${esc(name)}">下載 PDF</a><button class="btn main" type="button" data-close>關閉</button></div>
+    <div class="pages">${Array.from({ length: count }, (_, i) => { const n = from + i; return `<figure id="pg${n}"><img src="files/plan/p-${String(n).padStart(2, "0")}.jpg" alt="${esc(w ? w.title : "教案")}第 ${w ? i + 1 : n} 頁" loading="lazy" width="1240" height="1752">${count > 1 ? `<figcaption>第 ${w ? i + 1 : n} 頁</figcaption>` : ""}</figure>`; }).join("")}</div>`;
   viewer.showModal();
-  const el = $("#pg" + page);
-  viewer.scrollTop = el ? el.offsetTop - $(".vbar").offsetHeight - 8 : 0;
+  viewer.scrollTop = 0;
 }
 
 /* 模擬器 */
@@ -332,7 +332,7 @@ function toggleFs(el) {
 document.addEventListener("click", e => {
   const t = e.target.closest("button,a"); if (!t) return;
   if (t.dataset.tab) pick(+t.dataset.tab);
-  else if (t.dataset.view) openViewer(+t.dataset.view);
+  else if (t.dataset.view) openViewer(t.dataset.view);
   else if (t.hasAttribute("data-close")) viewer.close();
   else if (t.dataset.act === "simfs") toggleFs($("#simwrap"));
   else if (t.dataset.act === "simreset") { try { frame.contentDocument.getElementById("resetAll").click(); } catch (err) { frame.src = frame.src; } }
