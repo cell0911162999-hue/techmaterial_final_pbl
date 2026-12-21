@@ -209,8 +209,10 @@ main,header div{max-width:calc(1240px*var(--ss))}
 .num{width:calc(30px*var(--ss));height:calc(30px*var(--ss))}
 .seg button,.btns button{min-height:calc(44px*var(--ss))}
 .pick button{min-height:calc(40px*var(--ss))}
+/* 嵌入網站時隱藏與網站章節標題重複的頁首 */
+.embed header{display:none}
 </style>
-<script>{const q=new URLSearchParams(location.search).get('scale');if(q&&/^[0-9.]+$/.test(q))document.documentElement.style.setProperty('--ss',q)}</script>
+<script>{const u=new URLSearchParams(location.search),q=u.get('scale');if(q&&/^[0-9.]+$/.test(q))document.documentElement.style.setProperty('--ss',q);if(u.get('embed')==='1')document.documentElement.classList.add('embed')}</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -502,7 +504,10 @@ $('done').onclick=()=>{if(!cur.rows.length){$('msg').textContent='先完成第 1
 let clearArm=0;$('clearAll').onclick=()=>{const now=Date.now();if(now-clearArm>4000){clearArm=now;$('msg').textContent='再按一次「清除所有紀錄」才會真的清除';return}exps=[];newExp();store();$('msg').textContent='已清除所有紀錄'};
 try{const d=JSON.parse(localStorage.getItem('lab-v3')||'null');if(d){exps=d.exps||[];cur=d.cur;$('wgrp').value=d.grp||''}}catch(e){}
 sync();
-if(!cur)newExp();else{render();applyLock()}
+if(!cur)newExp();
+{const n=VNAME[new URLSearchParams(location.search).get('var')];
+ if(n&&cur.v!==n){if(cur.rows.length)newExp();cur.v=n;cur.p='';cur.why='';cur.h0=hNow();base=snap();pend=null;store()}}
+render();applyLock()
 
 // ---------- thinking task (side by side with the canvas)
 const ANS={L:'流速快、氣壓小',R:'流速慢、氣壓大',push:'左邊（回到中央）',f1:'貼著',f3:'小'};

@@ -5,6 +5,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CN = ["一", "二", "三", "四", "五"];
 const SIM_SCALE = "1.25";
+const SIM_VAR = "pos";   /* 開啟實驗室時預選的變因：球擺放的位置 */
 
 /* ---------- 圖 ---------- */
 /* 手繪線條裝飾（純裝飾，對螢幕閱讀器隱藏） */
@@ -221,10 +222,10 @@ function s7() {
   return section("s7", `${head("s7", `<div class="simbar">
       <button class="btn main" type="button" data-act="simfs">⛶ 全螢幕</button>
       <button class="btn" type="button" data-act="simreset">↺ 重新設定</button>
-      <a class="btn" href="${esc(s.src)}?scale=${SIM_SCALE}" target="_blank" rel="noopener">↗ 另開新頁</a></div>`)}
+      <a class="btn" href="${esc(s.src)}?scale=${SIM_SCALE}&var=${SIM_VAR}" target="_blank" rel="noopener">↗ 另開新頁</a></div>`)}
     <div class="simwrap" id="simwrap">
       <div class="fsx"><button class="btn" type="button" data-act="simreset">↺ 重新設定</button><button class="btn main" type="button" data-act="simfs">結束全螢幕</button></div>
-      <iframe id="simframe" title="${esc(s.name)}模擬器" loading="lazy" src="${esc(s.src)}?scale=${SIM_SCALE}"></iframe>
+      <iframe id="simframe" title="${esc(s.name)}模擬器" loading="lazy" src="${esc(s.src)}?scale=${SIM_SCALE}&embed=1&var=${SIM_VAR}"></iframe>
     </div>`);
 }
 
