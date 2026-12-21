@@ -84,16 +84,20 @@ a{color:var(--blue)}
 @media (max-width:1000px){.cover .ct{margin:auto}.cover .wrap{flex-direction:column-reverse;gap:1.5rem}.cover .rocket{height:min(40vh,20rem);margin:0}}
 
 /* ===== 教案概述 ===== */
-.intro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vh,2rem) clamp(1rem,3vw,2.6rem);max-width:66rem;margin:auto}
-.intro .box{text-align:center;padding:1.3rem 1rem}
-.intro .box b{font-size:1.9rem}
-.intro .grade{display:flex;flex-direction:column;justify-content:center;padding:2rem 1rem}
-.intro .grade b{font-size:2.3rem;margin-top:.6rem}
-.intro .rows{grid-column:span 2;display:grid;gap:clamp(1rem,3vh,2rem)}
-.intro .row{display:flex;align-items:center;gap:1.4rem;text-align:left;padding:1.1rem 1.5rem}
-.intro .row .k{flex:none;font-size:var(--t-h3)}
-.intro .row b{font-size:var(--t-big)}
-@media (max-width:800px){.intro{grid-template-columns:minmax(0,1fr)}.intro .rows{grid-column:auto}}
+.intro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.8rem,2.4vh,1.4rem) clamp(.8rem,2vw,1.6rem)}
+.intro .box{text-align:center;padding:clamp(.6rem,1.6vh,1rem) 1rem}
+.intro .box b{display:block;font-size:var(--t-big);margin-top:.15rem}
+.cg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(.8rem,2vw,1.6rem);margin-top:clamp(.8rem,2.4vh,1.4rem)}
+.cg .box{padding:clamp(.8rem,2vh,1.2rem) 1.4rem}
+.cg h3{font-size:var(--t-h3);color:var(--blue);margin:0 0 .6rem;display:flex;align-items:baseline;gap:.6rem}
+.cg h3 small{font-size:var(--t-note);color:var(--mute);font-weight:500}
+.cg ul,.cg ol{list-style:none;margin:0;padding:0;display:grid;gap:clamp(.4rem,1.2vh,.7rem)}
+.comp li b{display:flex;align-items:baseline;gap:.5rem;font-size:var(--t-body)}
+.comp li b i{font-style:normal;color:#fff;background:var(--blue);border-radius:.4rem;padding:0 .45rem;font-size:var(--t-note)}
+.comp li span{display:block;font-size:var(--t-note);color:var(--mute);line-height:1.5;margin-top:.15rem}
+.gl li{display:flex;gap:.8rem;align-items:baseline;line-height:1.5}
+.gl li i{flex:none;font-style:normal;font-weight:700;color:var(--blue);font-size:var(--t-note)}
+@media (max-width:800px){.intro{grid-template-columns:repeat(2,minmax(0,1fr))}.cg{grid-template-columns:minmax(0,1fr)}}
 
 /* ===== 流程方塊（教學策略、課程架構） ===== */
 .path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2.2rem}
@@ -180,6 +184,13 @@ a{color:var(--blue)}
 .ev li span{font-size:var(--t-note);color:var(--mute);line-height:1.45;display:block}
 .vid{width:min(100%,calc((100vh - var(--navh) - 23.5rem)*16/9));aspect-ratio:16/9;border:2px solid var(--blue);border-radius:.7rem;overflow:hidden;background:#000}
 .vid iframe{display:block;width:100%;height:100%;border:0}
+.vid[hidden]{display:none}
+.vid.dev{margin:0;background:#fff;display:flex;align-items:center;justify-content:center;padding:.6rem}
+.vid.dev svg{height:100%;width:auto;overflow:visible}
+.vsw{display:flex;gap:.4rem;margin-bottom:.5rem}
+.vsw button{font:inherit;font-size:var(--t-note);font-weight:700;padding:.2rem .85rem;border-radius:99px;border:2px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer}
+.vsw button.on{background:var(--blue);color:#fff}
+.vsw button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .ol+.lbl{margin-top:1rem}
 .pg.has-vid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 .tools{font-size:var(--t-note);color:var(--mute);padding-top:.8rem;border-top:2px dashed var(--line)}

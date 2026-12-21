@@ -33,9 +33,9 @@ const CONCEPT = `<svg viewBox="20 20 300 285" role="img" aria-label="球偏到�
 
 /* ---------- 共用 ---------- */
 /* 封面：火箭懸浮球教具示意圖（外型同模擬器） */
-const ROCKET = `<svg viewBox="0 0 360 470" role="img" aria-label="火箭懸浮球教具示意圖：藍色火箭機身，頂端出風口向上吹出氣流，保麗龍球浮在氣流中，底座有電源開關">
-  <defs><marker id="rk-a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3B63E0"/></marker></defs>
-  <g fill="none" stroke="#3B63E0" stroke-width="4" stroke-linecap="round" marker-end="url(#rk-a)">
+const rocket = k => `<svg viewBox="0 0 360 470" role="img" aria-label="火箭懸浮球教具示意圖：藍色火箭機身，頂端出風口向上吹出氣流，保麗龍球浮在氣流中，底座有電源開關">
+  <defs><marker id="rk-${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3B63E0"/></marker></defs>
+  <g fill="none" stroke="#3B63E0" stroke-width="4" stroke-linecap="round" marker-end="url(#rk-${k})">
     <path d="M168 176 C160 140 136 112 138 70 C139 46 148 30 152 16"/>
     <path d="M192 176 C200 140 224 112 222 70 C221 46 212 30 208 16"/>
     <path d="M180 176 V150" opacity=".55"/>
@@ -60,6 +60,59 @@ const ROCKET = `<svg viewBox="0 0 360 470" role="img" aria-label="火箭懸浮�
     <path d="M226 417 H262" stroke="#555B66" stroke-width="2"/><text x="268" y="423">電源開關</text>
   </g>
 </svg>`;
+/* 教學活動示意圖（依組員提供的草圖重繪） */
+const arrowDef = (id, c) => `<marker id="${id}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="${c}"/></marker>`;
+const FIG = {
+  straw: `<svg viewBox="0 0 480 280" role="img" aria-label="可彎曲吸管向上吹氣，保麗龍球浮在吸管上方的氣流中；氣流向上，重力向下">
+  <defs>${arrowDef("fa-b", "#3B63E0")}${arrowDef("fa-r", "#D93A3A")}</defs>
+  <g stroke="#3B63E0" stroke-width="3" stroke-dasharray="7 6" fill="none"><path d="M234 148 224 124"/><path d="M241 148V124"/><path d="M248 148 258 124"/></g>
+  <path d="M60 226H230V146H252V248H60Z" fill="#DCE5FB" stroke="#3B63E0" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="241" cy="92" r="30" fill="#fff" stroke="#1F1F1F" stroke-width="3.5"/>
+  <path d="M241 56V18" stroke="#3B63E0" stroke-width="4" marker-end="url(#fa-b)"/>
+  <path d="M241 98V136" stroke="#D93A3A" stroke-width="4" marker-end="url(#fa-r)"/>
+  <g font-size="16" font-weight="700">
+    <text x="258" y="34" fill="#3B63E0">向上氣流</text>
+    <text x="262" y="128" fill="#D93A3A">重力</text>
+    <path d="M206 92H160" stroke="#555B66" stroke-width="2"/><text x="154" y="98" text-anchor="end" fill="#1F1F1F">保麗龍球</text>
+    <text x="60" y="272" fill="#1F1F1F">可彎曲吸管（吹氣）</text>
+  </g></svg>`,
+  device: `<svg viewBox="0 0 480 270" role="img" aria-label="火箭懸浮球裝置示意圖：機身內的馬達與明輪把氣流從出風口向上吹出，中間氣流快、壓力小，外面空氣幾乎不動、壓力大，把保麗龍球推回氣流中央">
+  <defs>${arrowDef("fd-b", "#3B63E0")}${arrowDef("fd-r", "#D93A3A")}</defs>
+  <rect x="194" y="36" width="92" height="134" fill="#EDF2FD"/>
+  <g stroke="#3B63E0" stroke-width="3" stroke-dasharray="7 6" fill="none" marker-end="url(#fd-b)"><path d="M208 166V44"/><path d="M240 166V44"/><path d="M272 166V44"/></g>
+  <circle cx="240" cy="104" r="38" fill="#fff" stroke="#1F1F1F" stroke-width="3.5"/>
+  <text x="240" y="109" text-anchor="middle" font-size="14" font-weight="700" fill="#1F1F1F">保麗龍球</text>
+  <path d="M190 262H158L190 206ZM290 262H322L290 206Z" fill="#1E3A8A"/>
+  <rect x="190" y="170" width="100" height="92" rx="8" fill="#3B63E0"/>
+  <rect x="200" y="180" width="80" height="6" rx="3" fill="#fff" opacity=".8"/>
+  <rect x="222" y="196" width="36" height="38" rx="4" fill="#0F1E45"/>
+  <text x="240" y="254" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">馬達與明輪</text>
+  <path d="M54 104H192" stroke="#D93A3A" stroke-width="4" marker-end="url(#fd-r)"/>
+  <path d="M426 104H288" stroke="#D93A3A" stroke-width="4" marker-end="url(#fd-r)"/>
+  <g font-size="16" font-weight="700" text-anchor="middle">
+    <text x="240" y="24" fill="#3B63E0">中間氣流快、壓力小</text>
+    <text x="118" y="70" fill="#D93A3A">外面幾乎不動</text><text x="118" y="90" fill="#D93A3A">壓力大</text>
+    <text x="362" y="70" fill="#D93A3A">外面幾乎不動</text><text x="362" y="90" fill="#D93A3A">壓力大</text>
+  </g></svg>`,
+  cups: `<svg viewBox="0 0 480 280" role="img" aria-label="不碰球挑戰示意圖：用吸管在杯口上方水平吹氣，杯口上方氣流快、壓力小，杯底壓力大把乒乓球往上推出杯 1，球再落入杯 2">
+  <defs>${arrowDef("fc-b", "#3B63E0")}${arrowDef("fc-r", "#D93A3A")}${arrowDef("fc-d", "#2D50C0")}</defs>
+  <path d="M132 118H262L248 250H146Z" fill="#F4F7FE" stroke="#1F1F1F" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M308 118H438L424 250H322Z" fill="#F4F7FE" stroke="#1F1F1F" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M20 250H460" stroke="#1F1F1F" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="197" cy="224" r="22" fill="#fff" stroke="#1F1F1F" stroke-width="2.5" stroke-dasharray="5 5" opacity=".55"/>
+  <path d="M197 198V136" stroke="#D93A3A" stroke-width="4" marker-end="url(#fc-r)"/>
+  <rect x="20" y="96" width="96" height="14" rx="3" fill="#DCE5FB" stroke="#3B63E0" stroke-width="2.5"/>
+  <g stroke="#3B63E0" stroke-width="3.5" fill="none" marker-end="url(#fc-b)"><path d="M120 98H300"/><path d="M120 110H300"/></g>
+  <circle cx="197" cy="98" r="22" fill="#fff" stroke="#1F1F1F" stroke-width="3.5"/>
+  <path d="M224 92C290 86 336 104 360 150" stroke="#2D50C0" stroke-width="3" stroke-dasharray="7 6" fill="none" marker-end="url(#fc-d)"/>
+  <g font-size="16" font-weight="700">
+    <text x="20" y="84" fill="#3B63E0">水平吹氣</text>
+    <text x="250" y="70" fill="#3B63E0">氣流快、壓力小</text>
+    <text x="124" y="176" text-anchor="end" fill="#D93A3A">杯底壓力大</text><text x="124" y="196" text-anchor="end" fill="#D93A3A">把球往上推</text>
+  </g>
+  <g font-size="15" font-weight="700" fill="#555B66" text-anchor="middle"><text x="197" y="273">杯 1（起點）</text><text x="373" y="273">杯 2（目標）</text></g>
+  </svg>`
+};
 const head = (id, extra = "") => `<div class="hd"><h2 id="${id}-h">${esc(C.sections[id].title)}</h2>${extra}</div>`;
 const section = (id, body, decos = "") => `<section class="sec" id="${id}" aria-labelledby="${id}-h">${decos}<div class="wrap">${body}</div></section>`;
 const short = c => (C.codes[c] || "").replace(/。$/, "");
@@ -68,7 +121,7 @@ const short = c => (C.codes[c] || "").replace(/。$/, "");
 function s1() {
   const m = C.meta;
   return `<section class="sec cover" id="s1" aria-labelledby="s1-h">${deco("b-bl", "c-br")}<div class="wrap">
-    <figure class="rocket">${ROCKET}</figure>
+    <figure class="rocket">${rocket("c")}</figure>
     <div class="ct">
       <h1 id="s1-h">${esc(m.title)}</h1>
       <p class="sub">${esc(m.subtitle)}</p>
@@ -85,11 +138,13 @@ function s2() {
     <div class="intro">
       ${t.domains.map(d => `<div class="box"><span class="k">${esc(d[0])}</span><b>${esc(d[1])}</b></div>`).join("")}
       <div class="box"><span class="k">教學節數</span><b>${esc(t.lessons)}</b></div>
-      <div class="box fill grade"><span class="k">實施年級</span><b>${esc(t.grade)}</b></div>
-      <div class="rows">
-        <div class="box row"><span class="k">已學過</span><b>${esc(t.learned)}</b></div>
-        <div class="box row"><span class="k">新概念</span><b>${esc(t.newc)}</b></div>
-      </div>
+      <div class="box fill"><span class="k">實施年級</span><b>${esc(t.grade)}</b></div>
+    </div>
+    <div class="cg">
+      <div class="box comp"><h3>核心素養<small>總綱</small></h3>
+        <ul>${t.competencies.map(c => `<li><b><i>${esc(c[0])}</i>${esc(c[1])}</b><span>${esc(c[2])}</span></li>`).join("")}</ul></div>
+      <div class="box gl"><h3>學習目標</h3>
+        <ol>${C.goals.map((g, k) => `<li><i>目標${CN[k]}</i><span>${esc(g)}</span></li>`).join("")}</ol></div>
     </div>`, deco("a-tl"));
 }
 
@@ -137,13 +192,19 @@ function s5() {
 
 /* ---------- 教學活動 ---------- */
 const evList = l => `<span class="lbl">評量方式</span><ul class="ev">${l.assess.map(a => `<li><b>${esc(a[0])}</b><span>${esc(a[1])}</span></li>`).join("")}</ul>`;
+const figBox = (l, hidden) => `<figure class="vid dev" data-pane="dev"${hidden ? " hidden" : ""}>${FIG[l.fig.key]}</figure>`;
+function figCol(l, i) {
+  if (!l.video) return `<span class="lbl">${esc(l.fig.label)}</span>${figBox(l)}`;
+  return `<div class="vsw" role="group" aria-label="切換影片與示意圖"><button type="button" class="on" aria-pressed="true" data-vsw="vid">組裝示範影片</button><button type="button" aria-pressed="false" data-vsw="dev">${esc(l.fig.label)}</button></div>
+        <div class="vid" data-pane="vid"><iframe src="https://www.youtube-nocookie.com/embed/${esc(l.video.id)}?rel=0&enablejsapi=1" title="${esc(l.video.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>${figBox(l, true)}`;
+}
 function lessonPanel(l, i) {
   return `<div class="panel" role="tabpanel" id="lp${i}" aria-labelledby="lt${i}"${i ? " hidden" : ""}>
     <div class="ph"><span class="chip">第${CN[i]}節・40 分鐘</span><span class="chip line">${esc(l.stage)}</span><h3>${esc(l.name)}</h3>
       ${l.sim ? `<a class="btn main" href="#s7">懸浮球實驗室 ↓</a>` : ""}</div>
-    <div class="pg${l.video ? " has-vid" : ""}">
-      <div><span class="lbl">活動學習目標</span><ol class="ol">${l.goals.map((g, k) => `<li><i>${k + 1}</i><span>${esc(g)}</span></li>`).join("")}</ol>${l.video ? evList(l) : ""}</div>
-      ${l.video ? `<div><span class="lbl">組裝示範影片</span><div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${esc(l.video.id)}?rel=0" title="${esc(l.video.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div>` : `<div>${evList(l)}</div>`}
+    <div class="pg${l.fig ? " has-vid" : ""}">
+      <div><span class="lbl">活動學習目標</span><ol class="ol">${l.goals.map((g, k) => `<li><i>${k + 1}</i><span>${esc(g)}</span></li>`).join("")}</ol>${l.fig ? evList(l) : ""}</div>
+      ${l.fig ? `<div>${figCol(l, i)}</div>` : `<div>${evList(l)}</div>`}
     </div>
     <p class="tools"><b>教學設備</b>${l.tools.map(esc).join("、")}</p>
   </div>`;
@@ -218,6 +279,14 @@ function pick(i, focus) {
   tabs.forEach((t, k) => { t.setAttribute("aria-selected", k === i); t.tabIndex = k === i ? 0 : -1; $("#lp" + k).hidden = k !== i; });
   if (focus) tabs[i].focus();
 }
+/* 第二節：影片／裝置示意圖切換 */
+document.querySelectorAll(".vsw").forEach(g => g.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const box = g.parentNode;
+  g.querySelectorAll("button").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+  box.querySelectorAll("[data-pane]").forEach(p => { p.hidden = p.dataset.pane !== b.dataset.vsw; });
+  if (b.dataset.vsw !== "vid") box.querySelector("iframe")?.contentWindow?.postMessage('{"event":"command","func":"pauseVideo","args":""}', "*");
+}));
 $(".tabs").addEventListener("keydown", e => {
   const i = tabs.indexOf(document.activeElement); if (i < 0) return;
   if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); pick((i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length, true); }
