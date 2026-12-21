@@ -58,6 +58,10 @@ body.q .stage{position:sticky;top:0;z-index:5}
 <div class="fstep" id="s3"><div class="ft"><span class="num">3</span>動手改變，看結果</div><div class="fv" id="fres">—<small>猜完以後，去調整你選的變因</small></div></div>
 <div class="fstep" id="s4"><div class="ft"><span class="num">4</span>猜對了嗎？為什麼？</div><div class="judge" id="fjudge">—</div><input id="ewhy" placeholder="因為……"></div>
 </div>
+<div class="disc" id="disc"><h3>我的發現</h3>
+<p>1. 慢慢傾斜機身：約 <input id="dWarn" class="sm" inputmode="numeric" aria-label="出現警示的角度"> 度時出現紅色「！」警示，約 <input id="dFall" class="sm" inputmode="numeric" aria-label="球掉下來的角度"> 度時球掉下來了。</p>
+<p>2. 想讓球浮得又高又穩，我會這樣設定：<input id="dSet" aria-label="讓球浮得又高又穩的設定"></p>
+<p>3. 我們這組最驚訝的發現是：<input id="dWow" aria-label="最驚訝的發現"></p></div>
 <div class="btns"><button class="main" id="done">完成，換下一個變因</button><button id="pdf">下載 PDF</button><input id="wgrp" placeholder="組別，例：第 3 組"><button id="clearAll" class="warn">清除所有紀錄</button><span id="msg" role="status"></span></div>
 <div id="list"></div>
 <div id="shots"><p class="small" id="shotsMsg"></p><div id="shotsImgs"></div></div>
@@ -181,6 +185,11 @@ body.q #task{display:block}body.q #ctrl{display:none}
 .pick button.doneV{text-decoration:line-through}
 .fstep input{width:100%;font-size:16px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-top:8px}
 .fstep input:disabled{opacity:.6}
+.disc{margin-top:12px;border:2px solid var(--line);border-radius:14px;padding:12px;background:color-mix(in srgb,var(--sky) 45%,var(--card))}
+.disc h3{margin:0 0 6px;font-size:17px}
+.disc p{margin:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.disc input{flex:1 1 12em;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.disc input.sm{flex:0 0 4.2em;text-align:center}
 .judge{font-size:18px;font-weight:900}
 .rec .btns{margin-top:12px;align-items:center}
 #wgrp{font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
@@ -205,7 +214,8 @@ main,header div{max-width:calc(1240px*var(--ss))}
 .box h2{font-size:calc(17px*var(--ss))}
 .fv{font-size:calc(17px*var(--ss))}
 .judge{font-size:calc(18px*var(--ss))}
-.fstep input,#wgrp,.fill select{font-size:calc(16px*var(--ss))}
+.fstep input,#wgrp,.fill select,.disc input{font-size:calc(16px*var(--ss))}
+.disc h3{font-size:calc(17px*var(--ss))}
 .num{width:calc(30px*var(--ss));height:calc(30px*var(--ss))}
 .seg button,.btns button{min-height:calc(44px*var(--ss))}
 .pick button{min-height:calc(40px*var(--ss))}
@@ -448,7 +458,8 @@ const KEYS={w:'w',m:'m',d:'d',shape:'shape',tl:'tilt'};
 const unit={w:'%',m:' 公克',d:' 公釐',tilt:'°'};
 const fmtV=(k,v)=>k==='shape'?(v==='round'?'圓形':'方形'):k==='tilt'?tiltTxt(v):(k==='m'?v.toFixed(1):v)+unit[k];
 let exps=[],cur=null,base=snap(),pend=null;
-function store(){try{localStorage.setItem('lab-v3',JSON.stringify({exps,cur,grp:$('wgrp').value}))}catch(e){}}
+const DISC=['dWarn','dFall','dSet','dWow'];
+function store(){try{localStorage.setItem('lab-v3',JSON.stringify({exps,cur,grp:$('wgrp').value,disc:Object.fromEntries(DISC.map(k=>[k,$(k).value]))}))}catch(e){}}
 function newExp(){cur={n:exps.length+1,v:'',p:'',why:'',rows:[],e:'',h0:hNow()};base=snap();render();applyLock()}
 function allowed(k){if(!cur||!cur.v)return true;if(!cur.p)return false;return NAME2K[cur.v]===k}
 function nudgeLock(){const m=$('lockmsg');m.animate&&m.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:300})}
@@ -500,9 +511,10 @@ $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
 $('pwhy').addEventListener('input',()=>{cur.why=$('pwhy').value;store()});
 $('ewhy').addEventListener('input',()=>{cur.e=$('ewhy').value;store();$('s4').classList.toggle('ok',!!cur.e)});
 $('wgrp').addEventListener('input',store);
+DISC.forEach(k=>$(k).addEventListener('input',store));
 $('done').onclick=()=>{if(!cur.rows.length){$('msg').textContent='先完成第 1～3 步，有結果以後再按完成';return}cur.j=judgeOf(cur);exps.push(cur);newExp();resetSettings();store();$('msg').textContent='已完成實驗 '+exps.length+'，設定已回到原始狀態，換下一個變因吧！'};
-let clearArm=0;$('clearAll').onclick=()=>{const now=Date.now();if(now-clearArm>4000){clearArm=now;$('msg').textContent='再按一次「清除所有紀錄」才會真的清除';return}exps=[];newExp();store();$('msg').textContent='已清除所有紀錄'};
-try{const d=JSON.parse(localStorage.getItem('lab-v3')||'null');if(d){exps=d.exps||[];cur=d.cur;$('wgrp').value=d.grp||''}}catch(e){}
+let clearArm=0;$('clearAll').onclick=()=>{const now=Date.now();if(now-clearArm>4000){clearArm=now;$('msg').textContent='再按一次「清除所有紀錄」才會真的清除';return}exps=[];DISC.forEach(k=>{$(k).value=''});newExp();store();$('msg').textContent='已清除所有紀錄'};
+try{const d=JSON.parse(localStorage.getItem('lab-v3')||'null');if(d){exps=d.exps||[];cur=d.cur;$('wgrp').value=d.grp||'';if(d.disc)DISC.forEach(k=>{$(k).value=d.disc[k]||''})}}catch(e){}
 sync();
 if(!cur)newExp();
 {const n=VNAME[new URLSearchParams(location.search).get('var')];
@@ -542,11 +554,15 @@ function renderPages(all){
     let x=x0;c.strokeStyle='#888';c.lineWidth=1.5;
     for(let i=0;i<cols.length;i++){if(head){c.fillStyle='#e8f0ff';c.fillRect(x,y,cols[i],h)}c.strokeRect(x,y,cols[i],h);c.fillStyle='#111';c.font=`${head?700:400} ${fs}px ${FONT}`;
       lines[i].forEach((l,k)=>c.fillText(l,x+pad,y+pad+k*fs*1.45));x+=cols[i]}y+=h};
+  text('一、實驗紀錄',28,{bold:1,color:'#1e3a8a'});y+=4;
   row(heads,1);
   for(const x of all){const r=x.rows[x.rows.length-1];
     const changes=[...new Set(x.rows.map(z=>z.desc))].join('\n');
     row([String(x.n),(x.v||'—')+'\n'+changes,(x.p||'—')+(x.why?'\n因為：'+x.why:''),r?(r.res+'\n'+resTxt(r,x)+(x.rows.some(z=>z.alert)?'\n（過程中出現警示）':'')):'—',(x.j||judgeOf(x)||'—')+(x.e?'\n因為：'+x.e:'')])}
-  y+=30;text('思考任務：球為什麼會回到中間？（球往右偏時）',28,{bold:1,color:'#1e3a8a'});y+=4;
+  const dv=k=>$(k).value.trim()||'＿＿＿＿';
+  y+=30;text('二、我的發現',28,{bold:1,color:'#1e3a8a'});y+=4;
+  ['1. 慢慢傾斜機身：約 '+dv('dWarn')+' 度時出現紅色「！」警示，約 '+dv('dFall')+' 度時球掉下來了。','2. 想讓球浮得又高又穩，我會這樣設定：'+dv('dSet'),'3. 我們這組最驚訝的發現是：'+dv('dWow')].forEach(t=>text(t,24));
+  y+=30;text('三、思考任務：球為什麼會回到中間？（球往右偏時）',28,{bold:1,color:'#1e3a8a'});y+=4;
   const f=k=>WS.f[k]||'＿＿＿＿';
   [['1. 球的左側（靠近氣流中央）：',f('L')],['2. 球的右側（外側的空氣）：',f('R')],['3. 所以球會被推向：',f('push')],['4. 康達效應：流動的空氣會',f('f1')+' 球的表面流動。'],['5. 白努利定律：流速變快的地方，氣壓會變',f('f3')+'。']].forEach(([a,b])=>text(a+' '+b,24));
   if(WS.score)text('自我檢查：答對 '+WS.score,22,{color:'#555'});
@@ -554,7 +570,7 @@ function renderPages(all){
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})}
 function showImages(pages,why){$('shots').classList.add('on');$('shotsMsg').textContent=why+' 你可以長按（手機、平板）或按右鍵（電腦）下面的圖片，另存到裝置裡。';
   $('shotsImgs').innerHTML='';for(const p of pages){const im=new Image();im.alt='實驗紀錄單';im.src=p.toDataURL('image/png');$('shotsImgs').append(im)}}
-$('pdf').onclick=async()=>{const all=[...exps,cur].filter(x=>x.rows.length);if(!all.length&&!WS.score){$('msg').textContent='還沒有任何紀錄，先完成一個實驗';return}
+$('pdf').onclick=async()=>{const all=[...exps,cur].filter(x=>x.rows.length);if(!all.length&&!WS.score&&!DISC.some(k=>$(k).value.trim())){$('msg').textContent='還沒有任何紀錄，先完成一個實驗';return}
   $('msg').textContent='正在產生 PDF……';$('shots').classList.remove('on');
   try{await document.fonts?.ready}catch(e){}
   const pages=renderPages(all);
