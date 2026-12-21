@@ -64,26 +64,9 @@ function s2() {
     </div>`, deco("a-tl"));
 }
 
-/* ---------- 設計理念 ---------- */
+/* ---------- 先備知識與新概念 ---------- */
 function s3() {
   return section("s3", `${head("s3")}
-    <ol class="flow">${C.flow.map((f, i) => `<li class="box${i === C.flow.length - 1 ? " fill" : ""}"><b>${esc(f[0])}</b>${f[1] ? `<span>${esc(f[1])}</span>` : ""}</li>`).join("")}</ol>
-    <p class="cq"><span>核心問題</span>${esc(C.meta.coreQuestion)}</p>`, deco("a-tl", "b-br"));
-}
-
-/* ---------- 課程設計架構圖 ---------- */
-function s4() {
-  return section("s4", `${head("s4")}
-    <div class="poeband"><span>POE 探究</span></div>
-    <ol class="path">${C.structure.map(s => `<li class="box${s.sim ? " fill" : ""}">
-      <span class="k">第${CN[s.n - 1]}節</span><b>${esc(s.name)}</b><span class="stage">${esc(s.stage)}</span>
-      <span class="ev">${esc(s.eval)}</span></li>`).join("")}</ol>
-    <p class="note center">下方為各節形成性評量</p>`, deco("c-tl"));
-}
-
-/* ---------- 先備知識與新概念 ---------- */
-function s5() {
-  return section("s5", `${head("s5")}
     <div class="pk">
       <div class="box old">
         <h3>舊經驗</h3>
@@ -101,11 +84,21 @@ function s5() {
     </div>`);
 }
 
+/* ---------- 課程設計架構圖 ---------- */
+function s4() {
+  return section("s4", `${head("s4")}
+    <div class="poeband"><span>POE 探究</span></div>
+    <ol class="path">${C.structure.map(s => `<li class="box${s.sim ? " fill" : ""}">
+      <span class="k">第${CN[s.n - 1]}節</span><b>${esc(s.name)}</b><span class="stage">${esc(s.stage)}</span>
+      <span class="ev">${esc(s.eval)}</span></li>`).join("")}</ol>
+    <p class="note center">下方為各節形成性評量</p>`, deco("c-tl"));
+}
+
 /* ---------- 雙向細目表 ---------- */
-function s6() {
+function s5() {
   const mx = C.matrix;
   const rowCodes = r => r.split("、").map(x => x.startsWith("pa") ? "自 " + x : x);
-  return section("s6", `${head("s6")}
+  return section("s5", `${head("s5")}
     <table class="mx">
       <colgroup><col class="c0">${mx.cols.map(() => "<col>").join("")}</colgroup>
       <thead><tr><th scope="col" class="corner">學習表現 ＼ 學習內容</th>${mx.cols.map(c => `<th scope="col"><b>${esc(c)}</b><span>${esc(short(c))}</span></th>`).join("")}</tr></thead>
@@ -118,7 +111,7 @@ const evList = l => `<span class="lbl">評量方式</span><ul class="ev">${l.ass
 function lessonPanel(l, i) {
   return `<div class="panel" role="tabpanel" id="lp${i}" aria-labelledby="lt${i}"${i ? " hidden" : ""}>
     <div class="ph"><span class="chip">第${CN[i]}節・40 分鐘</span><span class="chip line">${esc(l.stage)}</span><h3>${esc(l.name)}</h3>
-      ${l.sim ? `<a class="btn main" href="#s8">懸浮球實驗室 ↓</a>` : ""}</div>
+      ${l.sim ? `<a class="btn main" href="#s7">懸浮球實驗室 ↓</a>` : ""}</div>
     <div class="pg${l.video ? " has-vid" : ""}">
       <div><span class="lbl">活動學習目標</span><ol class="ol">${l.goals.map((g, k) => `<li><i>${k + 1}</i><span>${esc(g)}</span></li>`).join("")}</ol>${l.video ? evList(l) : ""}</div>
       ${l.video ? `<div><span class="lbl">組裝示範影片</span><div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${esc(l.video.id)}?rel=0" title="${esc(l.video.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div>` : `<div>${evList(l)}</div>`}
@@ -126,16 +119,16 @@ function lessonPanel(l, i) {
     <p class="tools"><b>教學設備</b>${l.tools.map(esc).join("、")}</p>
   </div>`;
 }
-function s7() {
-  return section("s7", `${head("s7")}
+function s6() {
+  return section("s6", `${head("s6")}
     <div class="tabs" role="tablist" aria-label="選擇節次">${C.lessons.map((l, i) => `<button class="tab" role="tab" id="lt${i}" aria-controls="lp${i}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}" data-tab="${i}"><i>${i + 1}</i><b>${esc(l.name)}</b></button>`).join("")}</div>
     ${C.lessons.map(lessonPanel).join("")}`);
 }
 
 /* ---------- 實驗室 ---------- */
-function s8() {
+function s7() {
   const s = C.sim;
-  return section("s8", `${head("s8", `<div class="simbar">
+  return section("s7", `${head("s7", `<div class="simbar">
       <button class="btn main" type="button" data-act="simfs">⛶ 全螢幕</button>
       <button class="btn" type="button" data-act="simreset">↺ 重新設定</button>
       <a class="btn" href="${esc(s.src)}?scale=${SIM_SCALE}" target="_blank" rel="noopener">↗ 另開新頁</a></div>`)}
@@ -146,8 +139,8 @@ function s8() {
 }
 
 /* ---------- 評量方式 ---------- */
-function s9() {
-  return section("s9", `${head("s9")}
+function s8() {
+  return section("s8", `${head("s8")}
     <table class="rub">
       <thead><tr><th scope="col">活動</th><th scope="col">學習表現</th><th scope="col">評量工具</th><th scope="col">具體評量方式</th></tr></thead>
       <tbody>${C.assessment.map(a => `<tr><th scope="row">${esc(a.lesson)}</th><td>${a.perf.map(c => `<b class="code">${esc(c)}</b>`).join("")}</td><td class="tool">${esc(a.tool)}</td><td>${esc(a.basis)}</td></tr>`).join("")}</tbody>
@@ -155,9 +148,9 @@ function s9() {
 }
 
 /* ---------- 教學附件 ---------- */
-function s10() {
+function s9() {
   const r = C.resources;
-  return section("s10", `${head("s10")}
+  return section("s9", `${head("s9")}
     <div class="att">
       <div class="box fill plan"><b>完整教案</b><span>PDF・${r.planPages} 頁</span>
         <div class="acts"><a class="btn inv" href="${esc(r.planPdf)}" download="火箭懸浮球_完整教案.pdf">下載</a><button class="btn inv line" type="button" data-view="1">預覽</button></div></div>
@@ -171,7 +164,7 @@ function s10() {
 /* ---------- 導覽與頁尾 ---------- */
 $("#top").innerHTML = `<div class="in"><a class="brand" href="#s1">${esc(C.meta.title)}</a>
   <nav class="nav" aria-label="章節">${C.nav.map(n => `<a href="#${n[0]}" data-sec="${n[0]}">${esc(n[1])}</a>`).join("")}</nav></div>`;
-$("#main").innerHTML = [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10].map(f => f()).join("");
+$("#main").innerHTML = [s1, s2, s3, s4, s5, s6, s7, s8, s9].map(f => f()).join("");
 $("#foot").innerHTML = `<div class="in">
   <p class="use">${esc(C.meta.footerNote)}</p>
   <p class="mem"><b>組員</b>${C.meta.members.map(m => `<span>${esc(m)}</span>`).join("")}</p>

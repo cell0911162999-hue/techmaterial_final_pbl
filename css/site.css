@@ -93,14 +93,9 @@ a{color:var(--blue)}
 @media (max-width:800px){.intro{grid-template-columns:minmax(0,1fr)}.intro .rows{grid-column:auto}}
 
 /* ===== 流程方塊（教學策略、課程架構） ===== */
-.flow,.path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2.2rem}
-.flow li,.path li{position:relative;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:.5rem;min-height:9.5rem}
-.flow li b{font-size:var(--t-big);color:var(--blue)}
-.flow li span{font-size:var(--t-body);line-height:1.5}
-.flow li.fill b{color:#fff}
-.flow li:not(:last-child)::after,.path li:not(:last-child)::after{content:"";position:absolute;right:-1.65rem;top:50%;transform:translateY(-50%);border:.6rem solid transparent;border-left:.85rem solid var(--blue);border-right:0}
-.cq{margin:clamp(1.6rem,5vh,3rem) auto 0;text-align:center;font-size:var(--t-big);font-weight:900}
-.cq span{display:block;font-size:var(--t-note);font-weight:700;color:var(--blue);letter-spacing:.1em;margin-bottom:.2rem}
+.path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2.2rem}
+.path li{position:relative;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:.5rem;min-height:9.5rem}
+.path li:not(:last-child)::after{content:"";position:absolute;right:-1.65rem;top:50%;transform:translateY(-50%);border:.6rem solid transparent;border-left:.85rem solid var(--blue);border-right:0}
 .poeband{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2.2rem;margin-bottom:.6rem}
 .poeband span{grid-column:1 / span 2;display:flex;align-items:center;gap:.7rem;font-size:var(--t-note);font-weight:700;color:var(--blue)}
 .poeband span::before,.poeband span::after{content:"";flex:1;height:2px;background:var(--blue)}
@@ -112,7 +107,7 @@ a{color:var(--blue)}
 .path li .ev{margin-top:auto;padding-top:.6rem;border-top:2px dashed var(--line);font-size:var(--t-note);color:var(--mute);line-height:1.45}
 .path li.fill .ev{color:#E3EAFF;border-color:rgba(255,255,255,.45)}
 .sec .note.center{margin-top:1rem}
-@media (max-width:1000px){.flow,.path,.poeband{grid-template-columns:repeat(2,minmax(0,1fr))}.flow li::after,.path li::after{display:none}.poeband{display:none}}
+@media (max-width:1000px){.path,.poeband{grid-template-columns:repeat(2,minmax(0,1fr))}.path li::after{display:none}.poeband{display:none}}
 
 /* ===== 先備知識與新概念 ===== */
 .pk{display:grid;grid-template-columns:minmax(0,.85fr) auto minmax(0,1.3fr);gap:1.6rem;align-items:stretch}
@@ -187,8 +182,8 @@ a{color:var(--blue)}
 @media (max-width:900px){.pg{grid-template-columns:minmax(0,1fr)}}
 
 /* ===== 實驗室 ===== */
-#s8{padding:.8rem 0 1rem;justify-content:flex-start}
-#s8 .hd{margin-bottom:.7rem}
+#s7{padding:.8rem 0 1rem;justify-content:flex-start}
+#s7 .hd{margin-bottom:.7rem}
 .simbar{position:absolute;right:0;display:flex;flex-wrap:wrap;gap:.6rem}
 .simwrap{border-radius:var(--r);display:flex;flex-direction:column}
 .simwrap iframe{width:100%;height:calc(100vh - var(--navh) - 6rem);min-height:30rem;border:2px solid var(--blue);border-radius:var(--r);background:#fff;display:block}
