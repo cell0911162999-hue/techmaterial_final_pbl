@@ -64,14 +64,26 @@ const rocket = k => `<svg viewBox="0 0 360 470" role="img" aria-label="火箭懸
 /* 教學活動示意圖（依組員提供的草圖重繪） */
 const arrowDef = (id, c) => `<marker id="${id}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="${c}"/></marker>`;
 const FIG = {
-  straw: `<svg viewBox="0 0 480 280" role="img" aria-label="可彎曲吸管向上吹氣，保麗龍球浮在吸管上方的氣流中；氣流向上，重力向下">
+  paper: `<svg viewBox="0 0 300 280" role="img" aria-label="兩張 A4 紙平行下垂，從兩張紙中間往下吹氣，預測紙會分開還是靠攏">
+  <defs>${arrowDef("fp-b", "#3B63E0")}</defs>
+  <rect x="92" y="40" width="30" height="10" rx="3" fill="#1E3A8A"/><rect x="178" y="40" width="30" height="10" rx="3" fill="#1E3A8A"/>
+  <path d="M102 50Q98 140 104 232H114Q108 140 112 50Z" fill="#fff" stroke="#1F1F1F" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M198 50Q202 140 196 232H186Q192 140 188 50Z" fill="#fff" stroke="#1F1F1F" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#3B63E0" stroke-width="3.5" stroke-dasharray="8 6" fill="none" marker-end="url(#fp-b)"><path d="M141 40V200"/><path d="M159 40V200"/></g>
+  <g font-size="30" font-weight="900" fill="#555B66" text-anchor="middle"><text x="62" y="150">?</text><text x="238" y="150">?</text></g>
+  <g font-size="19" font-weight="700" text-anchor="middle">
+    <text x="150" y="26" fill="#3B63E0">從中間吹氣</text>
+    <text x="107" y="252" fill="#555B66">A4 紙</text><text x="193" y="252" fill="#555B66">A4 紙</text>
+    <text x="150" y="276" fill="#1F1F1F">紙會分開，還是靠攏？</text>
+  </g></svg>`,
+  straw: `<svg viewBox="50 0 300 280" role="img" aria-label="可彎曲吸管向上吹氣，保麗龍球浮在吸管上方的氣流中；氣流向上，重力向下">
   <defs>${arrowDef("fa-b", "#3B63E0")}${arrowDef("fa-r", "#D93A3A")}</defs>
   <g stroke="#3B63E0" stroke-width="3" stroke-dasharray="7 6" fill="none"><path d="M234 148 224 124"/><path d="M241 148V124"/><path d="M248 148 258 124"/></g>
   <path d="M60 226H230V146H252V248H60Z" fill="#DCE5FB" stroke="#3B63E0" stroke-width="3" stroke-linejoin="round"/>
   <circle cx="241" cy="92" r="30" fill="#fff" stroke="#1F1F1F" stroke-width="3.5"/>
   <path d="M241 56V18" stroke="#3B63E0" stroke-width="4" marker-end="url(#fa-b)"/>
   <path d="M241 98V136" stroke="#D93A3A" stroke-width="4" marker-end="url(#fa-r)"/>
-  <g font-size="16" font-weight="700">
+  <g font-size="19" font-weight="700">
     <text x="258" y="34" fill="#3B63E0">向上氣流</text>
     <text x="262" y="128" fill="#D93A3A">重力</text>
     <path d="M206 92H160" stroke="#555B66" stroke-width="2"/><text x="154" y="98" text-anchor="end" fill="#1F1F1F">保麗龍球</text>
@@ -195,6 +207,7 @@ function s5() {
 const evList = l => `<span class="lbl">評量方式</span><ul class="ev">${l.assess.map(a => `<li><b>${esc(a[0])}</b><span>${esc(a[1])}</span></li>`).join("")}</ul>`;
 const figBox = (l, hidden) => `<figure class="vid dev" data-pane="dev"${hidden ? " hidden" : ""}>${FIG[l.fig.key]}</figure>`;
 function figCol(l, i) {
+  if (l.fig2) return `<div class="figpair">${[l.fig2, l.fig].map(f => `<div><span class="lbl">${esc(f.label)}</span><figure class="vid dev">${FIG[f.key]}</figure></div>`).join("")}</div>`;
   if (!l.video) return `<span class="lbl">${esc(l.fig.label)}</span>${figBox(l)}`;
   return `<div class="vsw" role="group" aria-label="切換影片與示意圖"><button type="button" class="on" aria-pressed="true" data-vsw="vid">組裝示範影片</button><button type="button" aria-pressed="false" data-vsw="dev">${esc(l.fig.label)}</button></div>
         <div class="vid" data-pane="vid"><iframe src="https://www.youtube-nocookie.com/embed/${esc(l.video.id)}?rel=0&enablejsapi=1" title="${esc(l.video.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>${figBox(l, true)}`;

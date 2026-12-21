@@ -187,6 +187,10 @@ a{color:var(--blue)}
 .vid[hidden]{display:none}
 .vid.dev{margin:0;background:#fff;display:flex;align-items:center;justify-content:center;padding:.6rem}
 .vid.dev svg{height:100%;width:auto;overflow:visible}
+.figpair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8rem}
+.figpair .vid{width:100%;aspect-ratio:auto;height:min(calc(100vh - var(--navh) - 22rem),19rem);padding:.4rem}
+.pg.has-vid:has(.figpair){grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.figpair .vid.dev svg{max-width:100%}
 .vsw{display:flex;gap:.4rem;margin-bottom:.5rem}
 .vsw button{font:inherit;font-size:var(--t-note);font-weight:700;padding:.2rem .85rem;border-radius:99px;border:2px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer}
 .vsw button.on{background:var(--blue);color:#fff}
