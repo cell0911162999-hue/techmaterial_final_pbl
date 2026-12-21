@@ -32,6 +32,34 @@ const CONCEPT = `<svg viewBox="20 20 300 285" role="img" aria-label="球偏到�
 </svg>`;
 
 /* ---------- 共用 ---------- */
+/* 封面：火箭懸浮球教具示意圖（外型同模擬器） */
+const ROCKET = `<svg viewBox="0 0 360 470" role="img" aria-label="火箭懸浮球教具示意圖：藍色火箭機身，頂端出風口向上吹出氣流，保麗龍球浮在氣流中，底座有電源開關">
+  <defs><marker id="rk-a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3B63E0"/></marker></defs>
+  <g fill="none" stroke="#3B63E0" stroke-width="4" stroke-linecap="round" marker-end="url(#rk-a)">
+    <path d="M168 176 C160 140 136 112 138 70 C139 46 148 30 152 16"/>
+    <path d="M192 176 C200 140 224 112 222 70 C221 46 212 30 208 16"/>
+    <path d="M180 176 V150" opacity=".55"/>
+  </g>
+  <circle cx="180" cy="98" r="34" fill="#fff" stroke="#1F1F1F" stroke-width="4"/>
+  <path d="M164 84 a20 20 0 0 1 14 -8" fill="none" stroke="#C9D5F6" stroke-width="5" stroke-linecap="round"/>
+  <path d="M138 384 L110 384 L138 330 Z M222 384 L250 384 L222 330 Z" fill="#1E3A8A"/>
+  <rect x="138" y="184" width="84" height="200" rx="22" ry="22" fill="#3B63E0"/>
+  <rect x="138" y="360" width="84" height="24" fill="#3B63E0"/>
+  <rect x="158" y="172" width="44" height="14" rx="7" fill="#0F1E45"/>
+  <circle cx="180" cy="250" r="21" fill="#fff"/><circle cx="180" cy="250" r="15" fill="#93C5FD"/>
+  <text x="180" y="330" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">火箭懸浮球</text>
+  <line x1="40" y1="384" x2="320" y2="384" stroke="#1F1F1F" stroke-width="3" stroke-linecap="round"/>
+  <rect x="136" y="400" width="88" height="34" rx="11" fill="#1E3A8A"/>
+  <rect x="180" y="404" width="40" height="26" rx="8" fill="#22C55E"/>
+  <text x="200" y="422" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">開</text>
+  <text x="158" y="422" text-anchor="middle" font-size="13" font-weight="700" fill="#CBD5E1">電源</text>
+  <g font-size="17" font-weight="700" fill="#1F1F1F">
+    <path d="M216 92 H262" stroke="#555B66" stroke-width="2"/><text x="268" y="98">保麗龍球</text>
+    <path d="M156 179 H96" stroke="#555B66" stroke-width="2"/><text x="90" y="185" text-anchor="end">出風口</text>
+    <path d="M224 270 H262" stroke="#555B66" stroke-width="2"/><text x="268" y="276">機身</text>
+    <path d="M226 417 H262" stroke="#555B66" stroke-width="2"/><text x="268" y="423">電源開關</text>
+  </g>
+</svg>`;
 const head = (id, extra = "") => `<div class="hd"><h2 id="${id}-h">${esc(C.sections[id].title)}</h2>${extra}</div>`;
 const section = (id, body, decos = "") => `<section class="sec" id="${id}" aria-labelledby="${id}-h">${decos}<div class="wrap">${body}</div></section>`;
 const short = c => (C.codes[c] || "").replace(/。$/, "");
@@ -39,7 +67,8 @@ const short = c => (C.codes[c] || "").replace(/。$/, "");
 /* ---------- 封面 ---------- */
 function s1() {
   const m = C.meta;
-  return `<section class="sec cover" id="s1" aria-labelledby="s1-h">${deco("c-tl", "b-bl")}<div class="wrap">
+  return `<section class="sec cover" id="s1" aria-labelledby="s1-h">${deco("b-bl", "c-br")}<div class="wrap">
+    <figure class="rocket">${ROCKET}</figure>
     <div class="ct">
       <h1 id="s1-h">${esc(m.title)}</h1>
       <p class="sub">${esc(m.subtitle)}</p>

@@ -72,13 +72,16 @@ a{color:var(--blue)}
 .lbl{display:block;font-size:var(--t-note);font-weight:700;color:var(--blue);margin-bottom:.4rem}
 
 /* ===== 封面 ===== */
+.cover .wrap{display:flex;align-items:center;justify-content:space-between;gap:3rem}
+.cover .rocket{margin:0 0 0 clamp(0rem,4vw,5rem);flex:none;width:auto;height:min(64vh,34rem)}
+.cover .rocket svg{display:block;height:100%;width:auto;overflow:visible}
 .cover .ct{margin-left:auto;width:min(100%,46rem);text-align:center}
 .cover h1{font-size:clamp(3.6rem,7.5vw,6.6rem);font-weight:700;line-height:1.1;letter-spacing:.06em;
   background:linear-gradient(90deg,#E8616B,#C35A9B 45%,#8B5CF6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .cover .sub{margin-top:.8rem;font-size:var(--t-big);color:var(--mute);letter-spacing:.1em}
 .cover .course{margin-top:2.2rem;font-size:var(--t-big);font-weight:500}
 .cover .mem{margin-top:1.2rem;font-size:var(--t-big);font-weight:500;letter-spacing:.04em}
-@media (max-width:1000px){.cover .ct{margin:auto}}
+@media (max-width:1000px){.cover .ct{margin:auto}.cover .wrap{flex-direction:column-reverse;gap:1.5rem}.cover .rocket{height:min(40vh,20rem);margin:0}}
 
 /* ===== 教案概述 ===== */
 .intro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vh,2rem) clamp(1rem,3vw,2.6rem);max-width:66rem;margin:auto}
