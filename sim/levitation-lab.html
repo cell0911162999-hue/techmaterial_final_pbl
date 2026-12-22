@@ -160,8 +160,8 @@ body.q #task{display:block}body.q #ctrl{display:none}
 <p>1. 球的<b>左側</b>（靠近氣流中央）：<br><select data-f="L"><option value="">選一個</option><option>流速快、氣壓小</option><option>流速慢、氣壓大</option></select></p>
 <p>2. 球的<b>右側</b>（外側的空氣）：<br><select data-f="R"><option value="">選一個</option><option>流速快、氣壓小</option><option>流速慢、氣壓大</option></select></p>
 <p>3. 所以球會被推向：<br><select data-f="push"><option value="">選一個</option><option>左邊（回到中央）</option><option>右邊（離開氣流）</option></select></p>
-<p>4. 康達效應：流動的空氣會 <select data-f="f1"><option value="">選</option><option>貼著</option><option>離開</option></select> 球的表面流動。</p>
-<p>5. 白努利定律：流速變快的地方，氣壓會變 <select data-f="f3"><option value="">選</option><option>大</option><option>小</option></select>。</p>
+<p>4. 康達效應：流動的空氣會 <select data-f="f1"><option value="">選一個</option><option>貼著</option><option>離開</option></select> 球的表面流動。</p>
+<p>5. 白努利定律：流速變快的地方，氣壓會變 <select data-f="f3"><option value="">選一個</option><option>大</option><option>小</option></select>。</p>
 </div>
 <div class="btns"><button class="main" id="chk3">檢查答案</button><button id="play">放開球，看它怎麼動</button><button id="endq">回到實驗</button></div>
 <p id="res3" style="font-weight:700;margin:8px 0 0"></p>
@@ -528,7 +528,8 @@ function wsStore(){try{localStorage.setItem('lab-v3-ws',JSON.stringify(WS))}catc
 try{const d=JSON.parse(localStorage.getItem('lab-v3-ws')||'null');if(d&&d.f)WS=d}catch(e){}
 for(const sel of document.querySelectorAll('[data-f]')){sel.value=WS.f[sel.dataset.f]||'';sel.addEventListener('change',()=>{WS.f[sel.dataset.f]=sel.value;qChecked=false;sel.classList.remove('ok','no');wsStore()})}
 function setQuestion(){P.on=true;$('tl').value=0;sync();P.tilt=0;geo();const w=wld(0.014,0.1);Object.assign(ball,{x:w.x,y:w.y,vx:0,vy:0});paused=true;$('pause').textContent='繼續';trail=[]}
-function startTask(){saved={P:{...P},ball:{...ball},paused};qMode=true;document.body.classList.add('q');setQuestion();window.scrollTo({top:$('cv').closest('main').offsetTop-8,behavior:'smooth'})}
+function resetTask(){WS={f:{},score:''};qChecked=false;for(const sel of document.querySelectorAll('[data-f]')){sel.selectedIndex=0;sel.classList.remove('ok','no')}$('res3').textContent='';wsStore()}
+function startTask(){resetTask();saved={P:{...P},ball:{...ball},paused};qMode=true;document.body.classList.add('q');setQuestion();window.scrollTo({top:$('cv').closest('main').offsetTop-8,behavior:'smooth'})}
 function endTask(){qMode=false;document.body.classList.remove('q');if(saved){Object.assign(P,saved.P);$('tl').value=P.tilt;$('w').value=P.w;$('m').value=P.m;$('d').value=P.d;setShape(P.shape);sync();geo();Object.assign(ball,saved.ball);paused=saved.paused;$('pause').textContent=paused?'繼續':'暫停'}base=snap();pend=null}
 $('goTask').onclick=startTask;$('endq').onclick=endTask;
 $('play').onclick=()=>{if(paused){paused=false;trail=[];trailUntil=performance.now()+3500;$('play').textContent='再擺一次題目'}else{setQuestion();$('play').textContent='放開球，看它怎麼動'}};
