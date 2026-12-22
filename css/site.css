@@ -214,11 +214,12 @@ a{color:var(--blue)}
 @media (max-width:900px){.simbar{position:static;margin-left:1rem}.hd:has(.simbar){justify-content:space-between}}
 
 /* ===== 教學附件 ===== */
-.att{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem}
+.att{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1rem}
 .att .box{display:flex;flex-direction:column;gap:.3rem;text-align:center;align-items:center;padding:1.3rem 1rem}
 .att .box b{font-size:var(--t-h3)}
 .att .box .k{font-size:var(--t-note)}
 .att .plan span{font-size:var(--t-note);color:#E3EAFF}
+.cover .acts{margin-top:1.2rem}
 .att .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:auto;padding-top:.8rem}
 .refs{margin:2rem auto 0;max-width:60rem;counter-reset:r}
 .refs li{counter-increment:r;display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.6rem;padding:.35rem 0;font-size:var(--t-note);color:var(--mute);line-height:1.55}

@@ -199,6 +199,7 @@ window.CONTENT = {
 
   /* 9 教學附件 */
   resources: {
+    slides: "https://canva.link/gtb8flt24052ia7",
     planPdf: "files/lesson-plan.pdf",
     planPages: 20,
     /* 學習單：取自教案附錄（活動二無學習單；活動三以模擬器進行，不另附） */
