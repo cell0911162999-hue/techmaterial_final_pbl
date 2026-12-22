@@ -107,23 +107,22 @@ const FIG = {
     <text x="118" y="70" fill="#D93A3A">外面幾乎不動</text><text x="118" y="90" fill="#D93A3A">壓力大</text>
     <text x="362" y="70" fill="#D93A3A">外面幾乎不動</text><text x="362" y="90" fill="#D93A3A">壓力大</text>
   </g></svg>`,
-  cups: `<svg viewBox="0 0 480 280" role="img" aria-label="不碰球挑戰示意圖：用吸管在杯口上方水平吹氣，杯口上方氣流快、壓力小，杯底壓力大把乒乓球往上推出杯 1，球再落入杯 2">
+  cups: `<svg viewBox="0 0 480 280" role="img" aria-label="不碰球挑戰示意圖：吸管由左上往右下朝杯口吹氣，杯口上方氣流快、壓力小，杯底壓力大把乒乓球往上推出杯外">
   <defs>${arrowDef("fc-b", "#3B63E0")}${arrowDef("fc-r", "#D93A3A")}${arrowDef("fc-d", "#2D50C0")}</defs>
-  <path d="M132 118H262L248 250H146Z" fill="#F4F7FE" stroke="#1F1F1F" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M308 118H438L424 250H322Z" fill="#F4F7FE" stroke="#1F1F1F" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M200 130H330L316 250H214Z" fill="#F4F7FE" stroke="#1F1F1F" stroke-width="3" stroke-linejoin="round"/>
   <path d="M20 250H460" stroke="#1F1F1F" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="197" cy="224" r="22" fill="#fff" stroke="#1F1F1F" stroke-width="2.5" stroke-dasharray="5 5" opacity=".55"/>
-  <path d="M197 198V136" stroke="#D93A3A" stroke-width="4" marker-end="url(#fc-r)"/>
-  <rect x="20" y="96" width="96" height="14" rx="3" fill="#DCE5FB" stroke="#3B63E0" stroke-width="2.5"/>
-  <g stroke="#3B63E0" stroke-width="3.5" fill="none" marker-end="url(#fc-b)"><path d="M120 98H300"/><path d="M120 110H300"/></g>
-  <circle cx="197" cy="98" r="22" fill="#fff" stroke="#1F1F1F" stroke-width="3.5"/>
-  <path d="M224 92C290 86 336 104 360 150" stroke="#2D50C0" stroke-width="3" stroke-dasharray="7 6" fill="none" marker-end="url(#fc-d)"/>
+  <circle cx="265" cy="224" r="22" fill="#fff" stroke="#1F1F1F" stroke-width="2.5" stroke-dasharray="5 5" opacity=".55"/>
+  <path d="M265 198V142" stroke="#D93A3A" stroke-width="4" marker-end="url(#fc-r)"/>
+  <rect x="0" y="-7" width="120" height="14" rx="3" transform="translate(36 26) rotate(27.8)" fill="#DCE5FB" stroke="#3B63E0" stroke-width="2.5"/>
+  <g stroke="#3B63E0" stroke-width="3.5" fill="none" marker-end="url(#fc-b)"><path d="M152 82Q190 102 225 102H380"/><path d="M146 94Q182 116 225 116H380"/></g>
+  <circle cx="265" cy="108" r="22" fill="#fff" stroke="#1F1F1F" stroke-width="3.5"/>
+  <path d="M290 100C340 76 392 90 420 160" stroke="#2D50C0" stroke-width="3" stroke-dasharray="7 6" fill="none" marker-end="url(#fc-d)"/>
   <g font-size="16" font-weight="700">
-    <text x="20" y="84" fill="#3B63E0">水平吹氣</text>
-    <text x="250" y="70" fill="#3B63E0">氣流快、壓力小</text>
-    <text x="124" y="176" text-anchor="end" fill="#D93A3A">杯底壓力大</text><text x="124" y="196" text-anchor="end" fill="#D93A3A">把球往上推</text>
+    <text x="72" y="20" fill="#3B63E0">吸管吹氣</text>
+    <text x="300" y="66" fill="#3B63E0">氣流快、壓力小</text>
+    <text x="196" y="176" text-anchor="end" fill="#D93A3A">杯底壓力大</text><text x="196" y="196" text-anchor="end" fill="#D93A3A">把球往上推</text>
   </g>
-  <g font-size="15" font-weight="700" fill="#555B66" text-anchor="middle"><text x="197" y="273">杯 1（起點）</text><text x="373" y="273">杯 2（目標）</text></g>
+  <g font-size="15" font-weight="700" fill="#555B66" text-anchor="middle"><text x="265" y="273">杯 1（起點）</text></g>
   </svg>`
 };
 const head = (id, extra = "") => `<div class="hd"><h2 id="${id}-h">${esc(C.sections[id].title)}</h2>${extra}</div>`;
