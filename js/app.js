@@ -120,7 +120,7 @@ const FIG = {
   <path d="M282 134C300 92 382 92 410 168" stroke="#2D50C0" stroke-width="3" stroke-dasharray="7 6" fill="none" marker-end="url(#fc-d)"/>
   <g font-size="16" font-weight="700">
     <text x="136" y="40" text-anchor="end" fill="#3B63E0">吸管在杯外吹氣</text>
-    <text x="300" y="80" fill="#3B63E0">杯外：氣流快、壓力小</text>
+    <text x="300" y="58" font-size="14" fill="#3B63E0">白努利定律</text><text x="300" y="80" fill="#3B63E0">杯外：氣流快、壓力小</text>
     <text x="196" y="176" text-anchor="end" fill="#D93A3A">杯內：氣流慢、壓力大</text><text x="196" y="196" text-anchor="end" fill="#D93A3A">把球往上推</text>
   </g>
   <g font-size="15" font-weight="700" fill="#555B66" text-anchor="middle"><text x="265" y="273">杯 1（起點）</text><text x="420" y="273">球被推出杯外</text></g>

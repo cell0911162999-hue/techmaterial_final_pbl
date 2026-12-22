@@ -155,8 +155,8 @@ window.CONTENT = {
       goals: ["能分工合作，測試並修正吹氣策略，完成不碰球挑戰", "能選用合適的氣流工具（吸管或電動火箭），調整吹氣的位置、角度與距離", "能說明在杯口上方吹氣能讓球飛出的原因"],
       steps: [
         { name: "限制條件與規則說明", phase: "任務發布", min: 5, items: ["每組 2 個透明杯、1 顆乒乓球，可用吸管或電動火箭", "手不能碰杯子與球、不能吹倒杯子，限時 15 分鐘把球吹出杯外；先寫下至少兩種策略"] },
-        { name: "試誤、除錯與策略調整", phase: "分組探究", min: 20, items: ["教師巡視，引導常見迷思：直接往杯內吹會把球壓在杯底", "提示：「要讓球往上飛，該讓杯口上方的氣壓變小，還是杯底？」引導改為在杯口上方快速吹氣"] },
-        { name: "策略分享與計時賽", phase: "成果發表", min: 15, items: ["30 秒計時挑戰賽，成功小組示範角度與距離控制", "全班歸納：杯口上方氣流快、氣壓小，杯底較高的氣壓把球向上推出杯口"] }
+        { name: "試誤、除錯與策略調整", phase: "分組探究", min: 20, items: ["教師巡視，引導常見迷思：吸管伸進杯內吹，氣流貼著球面（康達效應），球反而被壓在杯底", "提示：「要讓球往上飛，該讓杯口上方的氣壓變小，還是杯底？」引導改為在杯口上方快速吹氣"] },
+        { name: "策略分享與計時賽", phase: "成果發表", min: 15, items: ["30 秒計時挑戰賽，成功小組示範角度與距離控制", "全班歸納：吸管在杯外吹，杯口上方氣流快、氣壓小，杯底較高的氣壓將球推出杯口（白努利定律）；伸進杯內吹，氣流貼著球面（康達效應），反而把球壓在杯底"] }
       ],
       assess: [["挑戰實驗單", "挑戰前能提出至少兩種不碰球的吹球策略並記錄結果"], ["教師觀察", "組內分工清楚，能運用杯口上方的氣流成功吹出乒乓球"]],
       questions: ["上一節哪一側流速快？要讓杯底的球往上，要讓哪裡流速變快？"],
@@ -201,13 +201,13 @@ window.CONTENT = {
   resources: {
     slides: "https://canva.link/gtb8flt24052ia7",
     planPdf: "files/lesson-plan.pdf",
-    planPages: 20,
+    planPages: 21,
     /* 學習單：取自教案附錄（活動二無學習單；活動三以模擬器進行，不另附） */
     worksheets: [
-      { lesson: "活動一", title: "預測單", sub: "風中的球觀察筆記", file: "files/worksheets/ws-1.pdf", page: 15, pages: 1 },
-      { lesson: "活動四", title: "挑戰實驗單", sub: "不碰球的挑戰", file: "files/worksheets/ws-4.pdf", page: 17, pages: 2 },
-      { lesson: "活動五", title: "反思單", sub: "從失敗中找答案", file: "files/worksheets/ws-5a.pdf", page: 19, pages: 1 },
-      { lesson: "活動五之二", title: "生活科技力圖學習單", sub: "生活中的白努利高手", file: "files/worksheets/ws-5b.pdf", page: 20, pages: 1 }
+      { lesson: "活動一", title: "預測單", sub: "風中的球觀察筆記", file: "files/worksheets/ws-1.pdf", page: 16, pages: 1 },
+      { lesson: "活動四", title: "挑戰實驗單", sub: "不碰球的挑戰", file: "files/worksheets/ws-4.pdf", page: 18, pages: 2 },
+      { lesson: "活動五", title: "反思單", sub: "從失敗中找答案", file: "files/worksheets/ws-5a.pdf", page: 20, pages: 1 },
+      { lesson: "活動五之二", title: "生活科技力圖學習單", sub: "生活中的白努利高手", file: "files/worksheets/ws-5b.pdf", page: 21, pages: 1 }
     ],
     worksheetNote: "活動二無學習單；活動三以「懸浮球實驗室」模擬器進行，實驗紀錄可由模擬器匯出 PDF。",
     references: [
