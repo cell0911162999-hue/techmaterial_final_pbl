@@ -222,7 +222,7 @@ main,header div{max-width:calc(1240px*var(--ss))}
 /* 嵌入網站時隱藏與網站章節標題重複的頁首 */
 .embed header{display:none}
 </style>
-<script>{const u=new URLSearchParams(location.search),q=u.get('scale');if(q&&/^[0-9.]+$/.test(q))document.documentElement.style.setProperty('--ss',q);if(u.get('embed')==='1')document.documentElement.classList.add('embed')}</script>
+<script>{const u=new URLSearchParams(location.search),q=u.get('scale');if(q&&/^[0-9.]+$/.test(q))document.documentElement.style.setProperty('--ss',q);if(u.get('embed')==='1')document.documentElement.classList.add('embed');try{localStorage.removeItem('lab-v3');localStorage.removeItem('lab-v3-ws')}catch(e){}}</script>
 <script>
 {
 const $=id=>document.getElementById(id);
