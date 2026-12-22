@@ -140,7 +140,7 @@ function s1() {
       <p class="sub">${esc(m.subtitle)}</p>
       <p class="course">${esc(m.course)}　${esc(m.group)}</p>
       <p class="mem">${m.members.map(esc).join("、")}</p>
-      <p class="acts"><a class="btn main" href="${esc(C.resources.slides)}" target="_blank" rel="noopener">說課簡報</a></p>
+      <p class="acts"><a class="btn main" href="${esc(C.resources.slides)}" target="_blank" rel="noopener">試教簡報</a></p>
     </div>
   </div></section>`;
 }
@@ -257,7 +257,7 @@ function s9() {
   const r = C.resources;
   return section("s9", `${head("s9")}
     <div class="att">
-      <div class="box fill plan"><b>說課簡報</b><span>Canva・另開新頁</span>
+      <div class="box fill plan"><b>試教簡報</b><span>Canva・另開新頁</span>
         <div class="acts"><a class="btn inv" href="${esc(r.slides)}" target="_blank" rel="noopener">開啟</a></div></div>
       <div class="box fill plan"><b>完整教案</b><span>PDF・${r.planPages} 頁</span>
         <div class="acts"><a class="btn inv" href="${esc(r.planPdf)}" download="火箭懸浮球_完整教案.pdf">下載</a><button class="btn inv line" type="button" data-view="plan">預覽</button></div></div>
