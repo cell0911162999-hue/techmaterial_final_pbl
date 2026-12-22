@@ -107,20 +107,21 @@ const FIG = {
     <text x="118" y="70" fill="#D93A3A">外面幾乎不動</text><text x="118" y="90" fill="#D93A3A">壓力大</text>
     <text x="362" y="70" fill="#D93A3A">外面幾乎不動</text><text x="362" y="90" fill="#D93A3A">壓力大</text>
   </g></svg>`,
-  cups: `<svg viewBox="0 0 480 280" role="img" aria-label="不碰球挑戰示意圖：吸管由左上往右下吹過杯口，杯口上方氣流快、壓力小，杯內壓力較大，把杯底的乒乓球往上推出杯外">
-  <defs>${arrowDef("fc-b", "#3B63E0")}${arrowDef("fc-r", "#D93A3A")}${arrowDef("fc-d", "#2D50C0")}</defs>
+  cups: `<svg viewBox="0 0 480 280" role="img" aria-label="不碰球挑戰示意圖：吸管在杯外斜向吹氣，杯外氣流快、壓力小，杯內氣流慢、壓力大，把杯底的乒乓球往上推出杯外">
+  <defs>${arrowDef("fc-b", "#3B63E0")}${arrowDef("fc-r", "#D93A3A")}${arrowDef("fc-d", "#2D50C0")}${arrowDef("fc-g", "#8A93A6")}</defs>
   <path d="M200 130H330L316 250H214Z" fill="#F4F7FE" stroke="#1F1F1F" stroke-width="3" stroke-linejoin="round"/>
   <path d="M20 250H460" stroke="#1F1F1F" stroke-width="3" stroke-linecap="round"/>
-  <rect x="0" y="-7" width="120" height="14" rx="3" transform="translate(36 26) rotate(27.8)" fill="#DCE5FB" stroke="#3B63E0" stroke-width="2.5"/>
-  <g stroke="#3B63E0" stroke-width="3.5" fill="none" marker-end="url(#fc-b)"><path d="M152 82Q190 100 225 100H390"/><path d="M146 94Q182 114 225 114H390"/></g>
+  <rect x="0" y="-7" width="104" height="14" rx="3" transform="translate(146 4) rotate(56)" fill="#DCE5FB" stroke="#3B63E0" stroke-width="2.5"/>
+  <g stroke="#3B63E0" stroke-width="3.5" fill="none" marker-end="url(#fc-b)"><path d="M210 96Q226 112 254 112H400"/><path d="M198 102Q214 124 254 124H400"/></g>
+  <g stroke="#8A93A6" stroke-width="2.5" stroke-dasharray="3 5" fill="none" marker-end="url(#fc-g)"><path d="M118 132Q150 116 180 116"/><path d="M290 40Q262 50 240 80"/></g>
   <circle cx="265" cy="226" r="22" fill="#fff" stroke="#1F1F1F" stroke-width="3.5"/>
   <path d="M265 198V146" stroke="#D93A3A" stroke-width="4" marker-end="url(#fc-r)"/>
   <circle cx="420" cy="196" r="22" fill="#fff" stroke="#1F1F1F" stroke-width="2.5" stroke-dasharray="5 5" opacity=".55"/>
-  <path d="M282 134C292 70 372 62 408 166" stroke="#2D50C0" stroke-width="3" stroke-dasharray="7 6" fill="none" marker-end="url(#fc-d)"/>
+  <path d="M282 134C300 92 382 92 410 168" stroke="#2D50C0" stroke-width="3" stroke-dasharray="7 6" fill="none" marker-end="url(#fc-d)"/>
   <g font-size="16" font-weight="700">
-    <text x="72" y="20" fill="#3B63E0">吸管吹氣</text>
-    <text x="210" y="62" fill="#3B63E0">杯口上方：氣流快、壓力小</text>
-    <text x="196" y="176" text-anchor="end" fill="#D93A3A">杯內壓力較大</text><text x="196" y="196" text-anchor="end" fill="#D93A3A">把球往上推</text>
+    <text x="136" y="40" text-anchor="end" fill="#3B63E0">吸管在杯外吹氣</text>
+    <text x="300" y="80" fill="#3B63E0">杯外：氣流快、壓力小</text>
+    <text x="196" y="176" text-anchor="end" fill="#D93A3A">杯內：氣流慢、壓力大</text><text x="196" y="196" text-anchor="end" fill="#D93A3A">把球往上推</text>
   </g>
   <g font-size="15" font-weight="700" fill="#555B66" text-anchor="middle"><text x="265" y="273">杯 1（起點）</text><text x="420" y="273">球被推出杯外</text></g>
   </svg>`
